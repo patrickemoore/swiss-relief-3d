@@ -1,0 +1,11 @@
+name: Idea
+description: Suggest a feature or a change to how the relief is drawn.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What you would like and why. Reference maps or images are welcome.
+    validations:
+      required: true

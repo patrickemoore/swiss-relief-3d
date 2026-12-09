@@ -1,0 +1,24 @@
+name: Bug
+description: Something renders wrong, crashes or fails to build.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead. A screenshot helps.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Desktop viewer or browser; OS; GPU or browser and version.
+      placeholder: Browser, Windows 11, Chrome 131, RTX 3060
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Commands you ran, region or camera position if it matters.

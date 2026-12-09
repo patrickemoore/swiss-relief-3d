@@ -98,6 +98,9 @@ cargo run --release -p relief-prep -- web
 cd web && npm install && npm run dev
 ```
 
+For a region instead of the country, point it at that dataset:
+`relief-prep -- web --data data/jungfrau`.
+
 **Hiking trails** (optional, 0.5 GB download of which 17 MB is kept): adds
 the signposted network from swissTLM3D to a dataset, in the viewer's `T`
 and the component's layers menu.
@@ -106,7 +109,7 @@ and the component's layers menu.
 cargo run --release -p relief-prep -- trails --data data/switzerland
 ```
 
-**No data at all**: `relief-viewer --cone` renders a synthetic cone. Its
+**No data at all**: `cargo run --release -p relief-viewer -- --cone` renders a synthetic cone. Its
 north-west flank should be the bright one.
 
 ### Desktop controls
@@ -341,3 +344,11 @@ Elevation: [swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalt
 is in the repository.
 
 Code: MIT.
+
+## Disclaimer
+
+This is an independent, personal project, not affiliated with or endorsed by
+swisstopo or the Wikimedia Foundation. It is provided as is, without warranty,
+under the MIT licence. The trails and terrain are for looking at, not for
+planning a route or judging whether a mountain is safe. More in
+[docs/disclaimer.md](docs/disclaimer.md).

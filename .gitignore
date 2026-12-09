@@ -15,3 +15,7 @@
 
 # The design document is not published.
 /docs/plan.pdf
+
+# Local assistant notes stay out of the repository.
+CLAUDE.md
+.claude/
