@@ -2,7 +2,7 @@
 
 **Unofficial.** Swiss relief 3D is an independent, personal project. It is not affiliated with, endorsed by, or supported by swisstopo (the Swiss Federal Office of Topography), the Wikimedia Foundation or Wikidata, or any of their partners.
 
-**No warranty.** The software is provided "as is", without warranty of any kind, as set out in the MIT licence. Use it at your own risk. The authors are not liable for any damage, data loss or other consequence of using it.
+**No warranty.** The software is provided "as is", without warranty of any kind, as set out in the Apache License 2.0. Use it at your own risk. The authors are not liable for any damage, data loss or other consequence of using it.
 
 **Not for navigation.** The terrain, names and hiking trails are drawn for looking at. They may be out of date, simplified or wrong. Do not use them to plan a route, find your way or judge whether terrain is safe; use official maps and current conditions for that.
 
