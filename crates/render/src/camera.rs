@@ -286,7 +286,7 @@ impl Ground {
             if height <= 0.0 {
                 let mut below = t;
                 for _ in 0..16 {
-                    let middle = 0.5 * (above + below);
+                    let middle = f32::midpoint(above, below);
                     if clearance(middle) > 0.0 {
                         above = middle;
                     } else {

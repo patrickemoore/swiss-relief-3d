@@ -484,7 +484,7 @@ mod tests {
         assert_eq!(pieces.len(), 2);
         assert_eq!(pieces[0].points, vec![[0.0, 5.0], [5.0, 5.0], [5.0, 10.0]]);
         assert_eq!(pieces[1].points, vec![[8.0, 10.0], [8.0, 5.0], [10.0, 5.0]]);
-        assert!(clip_polyline(&line(TrailClass::Alpine, &[[20.0, 20.0], [30.0, 30.0]]), [0.0; 2], [10.0; 2]).is_empty());
+        assert_eq!(clip_polyline(&line(TrailClass::Alpine, &[[20.0, 20.0], [30.0, 30.0]]), [0.0; 2], [10.0; 2]), []);
     }
 
     #[test]

@@ -253,7 +253,7 @@ impl Labels {
                 continue;
             }
             let ndc = clip.truncate() / clip.w;
-            let screen = Vec2::new(0.5 * (ndc.x + 1.0), 0.5 * (1.0 - ndc.y)) * view.viewport;
+            let screen = Vec2::new(f32::midpoint(ndc.x, 1.0), 0.5 * (1.0 - ndc.y)) * view.viewport;
             if hidden(view, world, distance) {
                 continue;
             }
@@ -326,7 +326,7 @@ impl Labels {
                 continue;
             }
             let ndc = clip.truncate() / clip.w;
-            let screen = Vec2::new(0.5 * (ndc.x + 1.0), 0.5 * (1.0 - ndc.y)) * view.viewport;
+            let screen = Vec2::new(f32::midpoint(ndc.x, 1.0), 0.5 * (1.0 - ndc.y)) * view.viewport;
             let (small, _) = entry.kind.font_px();
             let font = small * view.pixel_ratio;
             let rect = text_box(entry, screen, font, view.pixel_ratio);

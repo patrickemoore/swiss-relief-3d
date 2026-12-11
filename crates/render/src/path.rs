@@ -479,7 +479,7 @@ mod tests {
         }
 
         // The cone is nowhere near Switzerland.
-        assert!(places(&terrain).is_empty());
+        assert_eq!(places(&terrain), []);
     }
 
     #[test]
