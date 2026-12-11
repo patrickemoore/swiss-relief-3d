@@ -2,6 +2,7 @@
 
 /// Converts LV95 easting and northing to WGS84 `(longitude, latitude)` in
 /// degrees, using swisstopo's approximate formulas (accurate to about 1 m).
+#[must_use]
 pub fn to_wgs84(east: f64, north: f64) -> (f64, f64) {
     let y = (east - 2_600_000.0) / 1_000_000.0;
     let x = (north - 1_200_000.0) / 1_000_000.0;

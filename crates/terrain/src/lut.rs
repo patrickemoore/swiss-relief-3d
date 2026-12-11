@@ -31,11 +31,11 @@ struct Anchor {
 /// The default palette as 8-bit sRGB. Flat ground is deliberately light:
 /// Swiss reliefs keep plains near paper white and spend ink on slopes.
 const ANCHORS: [Anchor; 5] = [
-    Anchor { elevation: 0.00, shade: 0x4d6164, flat: 0xa8bc9f, lit: 0xe4edc6 },
-    Anchor { elevation: 0.30, shade: 0x4d6068, flat: 0xc3cba3, lit: 0xf4f2c6 },
-    Anchor { elevation: 0.55, shade: 0x4c5b74, flat: 0xd9cba4, lit: 0xfff4c8 },
-    Anchor { elevation: 0.80, shade: 0x48577a, flat: 0xddd5c6, lit: 0xfffbe8 },
-    Anchor { elevation: 1.00, shade: 0x44527c, flat: 0xe2e0de, lit: 0xffffff },
+    Anchor { elevation: 0.00, shade: 0x004d_6164, flat: 0x00a8_bc9f, lit: 0x00e4_edc6 },
+    Anchor { elevation: 0.30, shade: 0x004d_6068, flat: 0x00c3_cba3, lit: 0x00f4_f2c6 },
+    Anchor { elevation: 0.55, shade: 0x004c_5b74, flat: 0x00d9_cba4, lit: 0x00ff_f4c8 },
+    Anchor { elevation: 0.80, shade: 0x0048_577a, flat: 0x00dd_d5c6, lit: 0x00ff_fbe8 },
+    Anchor { elevation: 1.00, shade: 0x0044_527c, flat: 0x00e2_e0de, lit: 0x00ff_ffff },
 ];
 
 /// RGBA8 colour table, sRGB-encoded. Row 0 is the lowest elevation.
@@ -49,6 +49,7 @@ pub struct Lut {
 impl Lut {
     /// Builds the default table. `flat_brightness` is the brightness value at
     /// which the flat-ground colour sits (the shader's `B_flat`).
+    #[must_use]
     pub fn swiss_default(flat_brightness: f32) -> Self {
         let mut rgba = Vec::with_capacity(LUT_WIDTH * LUT_HEIGHT * 4);
         for row in 0..LUT_HEIGHT {
@@ -116,7 +117,7 @@ mod tests {
 
     fn luma(lut: &Lut, column: usize, row: usize) -> f32 {
         let i = (row * lut.width + column) * 4;
-        0.2126 * lut.rgba[i] as f32 + 0.7152 * lut.rgba[i + 1] as f32 + 0.0722 * lut.rgba[i + 2] as f32
+        0.2126 * f32::from(lut.rgba[i]) + 0.7152 * f32::from(lut.rgba[i + 1]) + 0.0722 * f32::from(lut.rgba[i + 2])
     }
 
     #[test]

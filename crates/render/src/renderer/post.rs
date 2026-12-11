@@ -119,7 +119,7 @@ pub struct PostPass {
 impl PostPass {
     pub fn new(
         device: &wgpu::Device,
-        config: &ShaderConfig,
+        config: ShaderConfig,
         output_format: wgpu::TextureFormat,
         frame: &wgpu::Buffer,
         targets: &Targets,
@@ -151,11 +151,11 @@ impl PostPass {
                     module: &module,
                     entry_point: Some("vs_fullscreen"),
                     buffers: &[],
-                    compilation_options: Default::default(),
+                    compilation_options: wgpu::PipelineCompilationOptions::default(),
                 },
-                primitive: Default::default(),
+                primitive: wgpu::PrimitiveState::default(),
                 depth_stencil: None,
-                multisample: Default::default(),
+                multisample: wgpu::MultisampleState::default(),
                 fragment: Some(wgpu::FragmentState {
                     module: &module,
                     entry_point: Some(entry_point),
@@ -164,7 +164,7 @@ impl PostPass {
                         blend: None,
                         write_mask: wgpu::ColorWrites::ALL,
                     })],
-                    compilation_options: Default::default(),
+                    compilation_options: wgpu::PipelineCompilationOptions::default(),
                 }),
                 multiview: None,
                 cache: None,
@@ -237,8 +237,8 @@ impl PostPass {
             sides: frame.sides,
             options: [
                 frame.split_column.unwrap_or(f32::MAX),
-                self.output_is_srgb as u32 as f32,
-                frame.split_column.is_some() as u32 as f32,
+                u32::from(self.output_is_srgb) as f32,
+                u32::from(frame.split_column.is_some()) as f32,
                 0.0,
             ],
         };

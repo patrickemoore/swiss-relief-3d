@@ -15,6 +15,7 @@ impl<T: Copy + Send + Sync> Grid<T> {
         Self { width, height, data: vec![fill; width * height] }
     }
 
+    #[must_use]
     pub fn from_vec(width: usize, height: usize, data: Vec<T>) -> Self {
         assert_eq!(data.len(), width * height, "raster data does not match its dimensions");
         Self { width, height, data }
@@ -27,14 +28,17 @@ impl<T: Copy + Send + Sync> Grid<T> {
         Self { width, height, data }
     }
 
+    #[must_use]
     pub fn width(&self) -> usize {
         self.width
     }
 
+    #[must_use]
     pub fn height(&self) -> usize {
         self.height
     }
 
+    #[must_use]
     pub fn data(&self) -> &[T] {
         &self.data
     }
@@ -43,17 +47,20 @@ impl<T: Copy + Send + Sync> Grid<T> {
         &mut self.data
     }
 
+    #[must_use]
     pub fn row(&self, y: usize) -> &[T] {
         &self.data[y * self.width..(y + 1) * self.width]
     }
 
     #[inline]
+    #[must_use]
     pub fn get(&self, x: usize, y: usize) -> T {
         self.data[y * self.width + x]
     }
 
     /// Reads a cell, clamping out-of-range coordinates to the nearest edge.
     #[inline]
+    #[must_use]
     pub fn get_clamped(&self, x: isize, y: isize) -> T {
         let x = x.clamp(0, self.width as isize - 1) as usize;
         let y = y.clamp(0, self.height as isize - 1) as usize;
@@ -71,6 +78,7 @@ impl Grid<f32> {
     ///
     /// Cell centres sit at half-integer positions and edges clamp, which is
     /// exactly how the GPU samples the same data as a texture.
+    #[must_use]
     pub fn sample(&self, u: f32, v: f32) -> f32 {
         let x = u * self.width as f32 - 0.5;
         let y = v * self.height as f32 - 0.5;

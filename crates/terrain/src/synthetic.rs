@@ -10,6 +10,7 @@ use crate::water::LakeParams;
 ///
 /// Under the Swiss convention its north-west flank must come out brightest,
 /// which catches gradient sign errors at once.
+#[must_use]
 pub fn cone(size: usize, cell: f32) -> Grid<f32> {
     let extent = size as f32 * cell;
     let (base, peak, radius) = (500.0, 2500.0, 0.35 * extent);

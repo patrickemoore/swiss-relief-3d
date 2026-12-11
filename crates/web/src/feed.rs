@@ -25,17 +25,20 @@ const PARENT_CACHE_TILES: usize = 48;
 /// The camera's ground keeps tiles within this many of the newest one.
 const GROUND_REACH_TILES: usize = 5;
 
-fn js_error(value: JsValue) -> anyhow::Error {
+fn js_error(value: &JsValue) -> anyhow::Error {
     anyhow!("{}", value.as_string().unwrap_or_else(|| format!("{value:?}")))
 }
 
 /// The bytes at a URL.
 pub(crate) async fn fetch(url: &str) -> Result<Vec<u8>> {
     let window = web_sys::window().ok_or_else(|| anyhow!("not running in a page"))?;
-    let response: web_sys::Response =
-        JsFuture::from(window.fetch_with_str(url)).await.map_err(js_error)?.dyn_into().map_err(js_error)?;
+    let response: web_sys::Response = JsFuture::from(window.fetch_with_str(url))
+        .await
+        .map_err(|e| js_error(&e))?
+        .dyn_into()
+        .map_err(|e| js_error(&e))?;
     ensure!(response.ok(), "{url}: HTTP {}", response.status());
-    let buffer = JsFuture::from(response.array_buffer().map_err(js_error)?).await.map_err(js_error)?;
+    let buffer = JsFuture::from(response.array_buffer().map_err(|e| js_error(&e))?).await.map_err(|e| js_error(&e))?;
     Ok(js_sys::Uint8Array::new(&buffer).to_vec())
 }
 

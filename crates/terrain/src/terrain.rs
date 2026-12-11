@@ -89,11 +89,13 @@ impl Terrain {
     }
 
     /// Cell size of a pyramid level in metres.
+    #[must_use]
     pub fn cell(&self, level: usize) -> f32 {
         self.meta.cell_size * (1u64 << level) as f32
     }
 
     /// The finest level the terrain has tiles for.
+    #[must_use]
     pub fn finest_level(&self) -> usize {
         self.meta.packed.map_or(0, |packed| packed.finest_level)
     }
@@ -134,9 +136,9 @@ impl Terrain {
         }
 
         let fallback = &self.coarse[0][0];
-        let side = (self.meta.size >> level) as f32;
+        let level_side = (self.meta.size >> level) as f32;
         let mut heights = Grid::from_fn(width, height, |x, y| {
-            fallback.sample(((west + x) as f32 + 0.5) / side, ((south + y) as f32 + 0.5) / side)
+            fallback.sample(((west + x) as f32 + 0.5) / level_side, ((south + y) as f32 + 0.5) / level_side)
         });
         for tile_y in south / TILE_SIZE..=(north - 1) / TILE_SIZE {
             for tile_x in west / TILE_SIZE..=(east - 1) / TILE_SIZE {

@@ -17,6 +17,7 @@ pub struct Gpu {
 impl Gpu {
     /// An instance on the platform's primary backends, or those named by
     /// the `WGPU_BACKEND` environment variable.
+    #[must_use]
     pub fn instance() -> wgpu::Instance {
         wgpu::Instance::new(&wgpu::InstanceDescriptor {
             backends: wgpu::Backends::from_env().unwrap_or(wgpu::Backends::PRIMARY),
@@ -73,6 +74,7 @@ impl Gpu {
     }
 
     /// Human-readable adapter name for reports.
+    #[must_use]
     pub fn adapter_name(&self) -> String {
         let info = self.adapter.get_info();
         format!("{} ({:?})", info.name, info.backend)

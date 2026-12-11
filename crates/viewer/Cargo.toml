@@ -24,3 +24,6 @@ log = "0.4"
 pollster = "0.4"
 wgpu = "24"
 winit = "0.30"
+
+[lints]
+workspace = true

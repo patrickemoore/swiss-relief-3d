@@ -44,14 +44,14 @@ pub struct ShaderConfig {
 
 impl ShaderConfig {
     /// Constants the shaders share with the rest of the program, as WGSL.
-    pub fn constants(&self) -> String {
+    pub fn constants(self) -> String {
         format!("const TILED_LEVELS: i32 = {TILED_LEVELS};\nconst WINDOW_TEXELS: f32 = {}.0;\n", self.window_texels)
     }
 
     /// Format of the log-depth target and its blurred copies. They are
     /// sampled with filtering, so without it for 32 bits they make do
     /// with 16.
-    pub fn log_depth_format(&self) -> wgpu::TextureFormat {
+    pub fn log_depth_format(self) -> wgpu::TextureFormat {
         if self.float_filtering {
             wgpu::TextureFormat::R32Float
         } else {
@@ -147,8 +147,8 @@ impl ShadingUniform {
                 ShadingMode::Hillshade => 3,
             },
             debug_view: params.debug_view as u32,
-            footprint: params.analytic_footprint as u32,
-            accentuated: params.accentuation as u32,
+            footprint: u32::from(params.analytic_footprint),
+            accentuated: u32::from(params.accentuation),
             pad_end: [0; 3],
         }
     }
@@ -174,7 +174,7 @@ pub struct DrawList {
 }
 
 impl TerrainPass {
-    pub fn new(device: &wgpu::Device, config: &ShaderConfig) -> Self {
+    pub fn new(device: &wgpu::Device, config: ShaderConfig) -> Self {
         let heights = if config.float_filtering { TEXTURE_ARRAY } else { PLAIN_TEXTURE_ARRAY };
         let layout = |label: &str, types: &[wgpu::BindingType]| {
             util::bind_group_layout(device, label, wgpu::ShaderStages::VERTEX_FRAGMENT, types)
@@ -243,7 +243,7 @@ impl TerrainPass {
                         attributes: &wgpu::vertex_attr_array![1 => Float32x4],
                     },
                 ],
-                compilation_options: Default::default(),
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
             },
             // Skirts are seen from either side, and terrain is never seen
             // from below, so nothing is culled.
@@ -253,15 +253,15 @@ impl TerrainPass {
                 depth_write_enabled: true,
                 // Reverse Z: nearer fragments have greater depth.
                 depth_compare: wgpu::CompareFunction::Greater,
-                stencil: Default::default(),
-                bias: Default::default(),
+                stencil: wgpu::StencilState::default(),
+                bias: wgpu::DepthBiasState::default(),
             }),
-            multisample: Default::default(),
+            multisample: wgpu::MultisampleState::default(),
             fragment: Some(wgpu::FragmentState {
                 module: &module,
                 entry_point: Some("fs_main"),
                 targets: &[target(COLOR_FORMAT), target(config.log_depth_format()), target(METRICS_FORMAT)],
-                compilation_options: Default::default(),
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
             }),
             multiview: None,
             cache: None,

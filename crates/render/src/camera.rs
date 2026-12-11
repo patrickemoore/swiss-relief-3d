@@ -86,6 +86,7 @@ const VIEW_WIDTH_PER_DISTANCE: f64 = 1.5;
 pub type TileHeights = Arc<Vec<f32>>;
 
 /// Wraps an angle to `[-pi, pi)`.
+#[must_use]
 pub fn wrap_angle(angle: f32) -> f32 {
     (angle + PI).rem_euclid(TAU) - PI
 }
@@ -117,6 +118,7 @@ pub struct Basis {
 impl Basis {
     /// Built analytically, so it stays well defined looking straight down,
     /// where heading 0 puts north at the top of the screen.
+    #[must_use]
     pub fn new(heading: f32, pitch: f32) -> Self {
         let (sin_h, cos_h) = heading.sin_cos();
         let (sin_p, cos_p) = pitch.sin_cos();
@@ -129,17 +131,20 @@ impl Basis {
 }
 
 impl Pose {
+    #[must_use]
     pub fn basis(&self) -> Basis {
         Basis::new(self.heading, self.pitch)
     }
 
     /// A pose looking at `target` from `distance` away.
+    #[must_use]
     pub fn orbiting(target: Vec3, distance: f32, heading: f32, pitch: f32) -> Self {
         let position = target - Basis::new(heading, pitch).forward * distance;
         Self { position, heading, pitch }
     }
 
     /// Reverse-Z projection with an infinite far plane.
+    #[must_use]
     pub fn view_projection(&self, fov_y: f32, aspect: f32) -> Mat4 {
         let basis = self.basis();
         let view = Mat4::look_to_rh(self.position, basis.forward, basis.up);
@@ -148,6 +153,7 @@ impl Pose {
 
     /// The direction of the ray through a pixel, counted from the top-left
     /// of a `viewport` given in pixels.
+    #[must_use]
     pub fn ray_through(&self, pixel: Vec2, viewport: Vec2, fov_y: f32) -> Vec3 {
         let basis = self.basis();
         let tan_half = (0.5 * fov_y).tan();
@@ -210,6 +216,7 @@ pub struct Ground {
 
 impl Ground {
     /// The ground of a terrain whose tiles can be read when asked for.
+    #[must_use]
     pub fn new(terrain: &Terrain) -> Self {
         let tiles = ReadOnDemand { tiles: terrain.tiles.clone(), cache: RefCell::new(HashMap::new()) };
         Self::with_tiles(terrain, GROUND_LEVEL, Box::new(tiles))
@@ -217,6 +224,7 @@ impl Ground {
 
     /// The ground of a terrain whose tiles, of pyramid level `level`, arrive
     /// some other way, as they do in a browser.
+    #[must_use]
     pub fn with_tiles(terrain: &Terrain, level: usize, tiles: Box<dyn GroundTiles>) -> Self {
         Self {
             tiles,
@@ -228,18 +236,21 @@ impl Ground {
     }
 
     /// Where the terrain holds data: west, south, east and north in metres.
+    #[must_use]
     pub fn bounds(&self) -> [f32; 4] {
         self.bounds
     }
 
     /// The farthest an orbit may back away: far enough to see all the data,
     /// even in a view much narrower than the data is wide.
+    #[must_use]
     pub fn orbit_reach(&self) -> f32 {
         let [west, south, east, north] = self.bounds;
         ORBIT_REACH_M.max(3.0 * (east - west).max(north - south))
     }
 
     /// True terrain height in metres; positions outside the terrain clamp.
+    #[must_use]
     pub fn height(&self, xy: Vec2) -> f32 {
         let xy = xy.clamp(Vec2::ZERO, Vec2::splat(self.extent));
         // In texels of the ground level, counted from the centre of texel 0.
@@ -263,6 +274,7 @@ impl Ground {
     /// First intersection of a ray with the terrain drawn at vertical scale
     /// `z_scale`: marches with steps proportional to the clearance, then
     /// bisects the step that went below ground.
+    #[must_use]
     pub fn raycast(&self, origin: Vec3, direction: Vec3, z_scale: f32) -> Option<Vec3> {
         let clearance = |t: f32| {
             let point = origin + direction * t;
@@ -304,6 +316,7 @@ pub struct OrbitView {
 
 impl OrbitView {
     /// The camera pose of the view over the ground as it truly is.
+    #[must_use]
     pub fn pose(&self, ground: &Ground, z_scale: f32) -> Pose {
         let target = self.pivot.extend(ground.height(self.pivot) * z_scale);
         Pose::orbiting(target, self.distance, self.heading, self.pitch)
@@ -366,8 +379,8 @@ struct Flight {
 
 impl Flight {
     fn new(from: OrbitView, to: OrbitView) -> Self {
-        let width = [from.distance, to.distance].map(|distance| distance as f64 * VIEW_WIDTH_PER_DISTANCE);
-        let path = ZoomPath::new(from.pivot.distance(to.pivot) as f64, width);
+        let width = [from.distance, to.distance].map(|distance| f64::from(distance) * VIEW_WIDTH_PER_DISTANCE);
+        let path = ZoomPath::new(f64::from(from.pivot.distance(to.pivot)), width);
         let duration = (path.length as f32 / FLIGHT_SPEED).clamp(*FLIGHT_SECONDS.start(), *FLIGHT_SECONDS.end());
         Self { from, to, path, duration, time: 0.0 }
     }
@@ -383,7 +396,7 @@ impl Flight {
         // Starts and ends at rest.
         let t = (self.time / self.duration).clamp(0.0, 1.0);
         let eased = t * t * t * (t * (6.0 * t - 15.0) + 10.0);
-        let (share, width) = self.path.at(eased as f64 * self.path.length);
+        let (share, width) = self.path.at(f64::from(eased) * self.path.length);
         OrbitView {
             pivot: self.from.pivot.lerp(self.to.pivot, share as f32),
             distance: (width / VIEW_WIDTH_PER_DISTANCE) as f32,
@@ -429,6 +442,7 @@ pub struct CameraInput {
 
 impl CameraInput {
     /// Whether the input moves the camera this frame.
+    #[must_use]
     pub fn steers(&self) -> bool {
         self.movement != Vec3::ZERO
             || self.turn != Vec2::ZERO
@@ -469,6 +483,7 @@ pub struct CameraController {
 }
 
 impl CameraController {
+    #[must_use]
     pub fn new(pose: Pose, ground: &Ground, z_scale: f32) -> Self {
         let mut controller = Self {
             mode: CameraMode::Orbit,
@@ -492,22 +507,26 @@ impl CameraController {
     }
 
     /// The pose to render with.
+    #[must_use]
     pub fn pose(&self) -> Pose {
         self.pose
     }
 
     /// The orbit the camera is on. Meaningful in orbit mode.
+    #[must_use]
     pub fn view(&self) -> OrbitView {
         self.view
     }
 
     /// Ground metres per pixel at the centre of a view `viewport_height`
     /// pixels high.
+    #[must_use]
     pub fn metres_per_pixel(&self, viewport_height: f32) -> f32 {
         self.view.distance * 2.0 * (0.5 * self.fov_y).tan() / viewport_height.max(1.0)
     }
 
     /// Whether the camera will keep moving without further input.
+    #[must_use]
     pub fn in_motion(&self, ground: &Ground) -> bool {
         let slow = 1e-4;
         self.flight.is_some()
@@ -525,6 +544,7 @@ impl CameraController {
 
     /// Whether the camera is on its way to a view set by
     /// [`fly_to`](Self::fly_to).
+    #[must_use]
     pub fn in_flight(&self) -> bool {
         self.flight.is_some()
     }
@@ -534,6 +554,7 @@ impl CameraController {
     /// fast, and from then on where it is going, so that the detail is
     /// there on arrival. Loading for the camera itself would fetch what
     /// only streaks past. `None` when not in flight.
+    #[must_use]
     pub fn detail_view(&self) -> Option<OrbitView> {
         let flight = self.flight.as_ref()?;
         Some(if flight.time < 0.5 * flight.duration { flight.from } else { flight.to })
@@ -729,7 +750,7 @@ impl CameraController {
             return;
         }
         // A pinch is followed at once; the wheel is eased, in log distance.
-        let remaining = if input.pinch != 0.0 { 0.0 } else { (-ZOOM_RATE * dt).exp() };
+        let remaining = if input.pinch == 0.0 { (-ZOOM_RATE * dt).exp() } else { 0.0 };
         let mut after = self.zoom_goal * (before / self.zoom_goal).powf(remaining);
         if (after / self.zoom_goal).ln().abs() < ZOOM_SETTLED {
             after = self.zoom_goal;

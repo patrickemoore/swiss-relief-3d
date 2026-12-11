@@ -73,16 +73,19 @@ pub struct Meta {
 
 impl Meta {
     /// Side length of the terrain square in metres.
+    #[must_use]
     pub fn extent(&self) -> f32 {
         self.size as f32 * self.cell_size
     }
 
     /// The region that holds data, as west, south, east and north in metres.
+    #[must_use]
     pub fn data_region(&self) -> [f32; 4] {
         self.data_region.unwrap_or([0.0, 0.0, self.extent(), self.extent()])
     }
 
     /// The region built-in viewpoints and flights are laid out in.
+    #[must_use]
     pub fn view_region(&self) -> [f32; 4] {
         self.view_region.unwrap_or_else(|| self.data_region())
     }

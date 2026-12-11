@@ -77,6 +77,7 @@ pub struct Frustum {
 impl Frustum {
     /// Extracts the side planes and the near plane from a reverse-Z view
     /// projection (the far plane is at infinity).
+    #[must_use]
     pub fn from_view_projection(matrix: &Mat4) -> Self {
         let (x, y, z, w) = (matrix.row(0), matrix.row(1), matrix.row(2), matrix.row(3));
         Self { planes: [w + x, w - x, w + y, w - y, w - z] }
@@ -84,10 +85,12 @@ impl Frustum {
 
     /// A frustum that contains everything.
     #[cfg(test)]
+    #[must_use]
     pub fn everything() -> Self {
         Self { planes: [Vec4::W; 5] }
     }
 
+    #[must_use]
     pub fn intersects_box(&self, min: Vec3, max: Vec3) -> bool {
         self.planes.iter().all(|plane| {
             // The box corner furthest along the plane normal.
@@ -137,6 +140,7 @@ pub struct Quadtree {
 impl Quadtree {
     /// Builds the tree over the height ranges of its leaves, each
     /// [`LEAF_CELLS`] cells of `cell` metres wide.
+    #[must_use]
     pub fn new(leaf_ranges: &Grid<[f32; 2]>, cell: f32) -> Self {
         let leaves = leaf_ranges.width();
         assert!(
@@ -160,6 +164,7 @@ impl Quadtree {
         Self { ranges, cell, extent: (leaves * LEAF_CELLS) as f32 * cell }
     }
 
+    #[must_use]
     pub fn top_level(&self) -> usize {
         self.ranges.len() - 1
     }
@@ -170,6 +175,7 @@ impl Quadtree {
 
     /// The level-0 range that puts about `pixels_per_quad` screen pixels on
     /// each mesh quad, never below the smallest crack-free range.
+    #[must_use]
     pub fn range0(&self, pixels_per_quad: f32, pixel_angle: f32) -> f32 {
         let wanted = self.cell / (pixels_per_quad * pixel_angle);
         let diagonal = self.node_size(0) * std::f32::consts::SQRT_2;
@@ -270,25 +276,26 @@ impl Default for PatchMesh {
 }
 
 impl PatchMesh {
+    #[must_use]
     pub fn new() -> Self {
         let quads = PATCH_QUADS as u16;
         let row = quads + 1;
         let mut vertices: Vec<[f32; 3]> =
-            (0..row).flat_map(|y| (0..row).map(move |x| [x as f32, y as f32, 0.0])).collect();
+            (0..row).flat_map(|y| (0..row).map(move |x| [f32::from(x), f32::from(y), 0.0])).collect();
         let mut indices: Vec<u16> = (0..quads)
             .flat_map(|y| (0..quads).map(move |x| y * row + x))
             .flat_map(|corner| [corner, corner + 1, corner + row + 1, corner, corner + row + 1, corner + row])
             .collect();
         let patch_indices = 0..indices.len() as u32;
 
-        let far = quads as f32;
+        let far = f32::from(quads);
         let edges: [fn(f32, f32) -> [f32; 2]; 4] =
             [|_, t| [0.0, t], |far, t| [far, t], |_, t| [t, 0.0], |far, t| [t, far]];
         let skirt_indices = edges.map(|position| {
             let base = vertices.len() as u16;
             let start = indices.len() as u32;
             for step in 0..row {
-                let [x, y] = position(far, step as f32);
+                let [x, y] = position(far, f32::from(step));
                 vertices.extend([[x, y, 0.0], [x, y, 1.0]]);
             }
             for step in 0..quads {
@@ -332,7 +339,7 @@ mod tests {
             [Vec3::new(5000.0, 5000.0, 300.0), Vec3::new(-2000.0, 12_000.0, 4000.0), Vec3::new(100.0, 100.0, 50_000.0)]
         {
             tree.select(&view(camera, 2000.0), &mut selection);
-            let area: f64 = selection.patches.iter().map(|patch| (patch.size as f64).powi(2)).sum();
+            let area: f64 = selection.patches.iter().map(|patch| f64::from(patch.size).powi(2)).sum();
             assert!((area - 10_240.0f64.powi(2)).abs() < 1.0, "patches cover {area} m2");
 
             let overlaps = |a: &PatchInstance, b: &PatchInstance| {
@@ -352,7 +359,7 @@ mod tests {
         let mut selection = Selection::default();
         for camera in [Vec3::new(2000.0, 5000.0, 300.0), Vec3::new(9000.0, 5000.0, 30_000.0)] {
             tree.select(&view(camera, 2000.0), &mut selection);
-            let area: f64 = selection.patches.iter().map(|patch| (patch.size as f64).powi(2)).sum();
+            let area: f64 = selection.patches.iter().map(|patch| f64::from(patch.size).powi(2)).sum();
             assert!((area - 0.5 * 10_240.0f64.powi(2)).abs() < 1.0, "patches cover {area} m2");
             assert!(selection.patches.iter().all(|patch| patch.origin[0] + patch.size <= 5120.5));
         }

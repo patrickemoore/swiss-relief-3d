@@ -1,6 +1,6 @@
-//! Reading swissALTI3D GeoTIFF tiles.
+//! Reading swissALTI3D `GeoTIFF` tiles.
 //!
-//! The tiles are Cloud Optimized GeoTIFFs: after the header comes a 4 m
+//! The tiles are Cloud Optimized `GeoTIFFs`: after the header comes a 4 m
 //! overview of the tile, then the 2 m data. The overview can therefore be
 //! read from the first part of a file alone.
 
@@ -106,13 +106,10 @@ fn decode(reader: impl Read + Seek, resolution: Resolution) -> Result<Tile> {
         decoder.next_image()?;
     }
     let (width, height) = decoder.dimensions()?;
-    let heights = match decoder.read_image()? {
-        DecodingResult::F32(heights) => heights,
-        _ => bail!("not 32-bit float elevations"),
-    };
+    let DecodingResult::F32(heights) = decoder.read_image()? else { bail!("not 32-bit float elevations") };
     ensure!(heights.len() == (width * height) as usize, "not single-band");
 
-    let decimation = full_width as f64 / width as f64;
+    let decimation = f64::from(full_width) / f64::from(width);
     Ok(Tile {
         west: tiepoint[3],
         north: tiepoint[4],

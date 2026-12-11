@@ -22,3 +22,6 @@ wgpu = "24"
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 pollster = "0.4"
 rayon.workspace = true
+
+[lints]
+workspace = true

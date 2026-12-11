@@ -2,7 +2,7 @@
 //!
 //! Tiles are resampled to the output cell size by area averaging, never by
 //! nearest neighbour, which would alias the heights. The mosaic is stored
-//! south-up, so GeoTIFF rows are flipped on the way in.
+//! south-up, so `GeoTIFF` rows are flipped on the way in.
 
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
@@ -115,14 +115,14 @@ fn resample(tile: &Tile, raster: &Raster) -> Result<Block> {
             for &(column, column_weight) in &columns[x] {
                 let value = tile.heights[row * tile.width + column];
                 if tile.is_valid(value) {
-                    sum += (value * row_weight * column_weight) as f64;
+                    sum += f64::from(value * row_weight * column_weight);
                     area += row_weight * column_weight;
                 }
             }
         }
         // Require a majority of valid samples so border cells are not biased.
         if 2.0 * area >= cell_area {
-            (sum / area as f64) as f32
+            (sum / f64::from(area)) as f32
         } else {
             f32::NAN
         }

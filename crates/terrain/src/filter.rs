@@ -5,6 +5,7 @@ use rayon::prelude::*;
 use crate::grid::Grid;
 
 /// Normalized Gaussian weights for offsets `-radius..=radius`.
+#[must_use]
 pub fn gaussian_kernel(sigma: f32) -> Vec<f32> {
     let radius = (3.0 * sigma).ceil().max(1.0) as isize;
     let weights: Vec<f32> = (-radius..=radius).map(|i| (-0.5 * (i as f32 / sigma).powi(2)).exp()).collect();
@@ -13,6 +14,7 @@ pub fn gaussian_kernel(sigma: f32) -> Vec<f32> {
 }
 
 /// Gaussian blur with clamped edges. `sigma` is in cells.
+#[must_use]
 pub fn gaussian_blur(src: &Grid<f32>, sigma: f32) -> Grid<f32> {
     if sigma <= 0.0 {
         return src.clone();
@@ -53,6 +55,7 @@ fn convolve(src: &Grid<f32>, kernel: &[f32], axis: Axis) -> Grid<f32> {
 
 /// Hermite interpolation between two edges, as in GLSL.
 #[inline]
+#[must_use]
 pub fn smoothstep(edge0: f32, edge1: f32, x: f32) -> f32 {
     let t = ((x - edge0) / (edge1 - edge0)).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)

@@ -12,16 +12,16 @@ use relief_terrain::water::halve_mask;
 use relief_terrain::{Grid, Terrain};
 
 pub struct WholeTextures {
-    /// R32Float heights in metres: a mip chain per pyramid, plain in array
+    /// `R32Float` heights in metres: a mip chain per pyramid, plain in array
     /// layer 0 and accentuated in layer 1.
     pub height: wgpu::TextureView,
-    /// RG16Float slopes `(dh/dx, dh/dy)`, laid out like the heights.
+    /// `RG16Float` slopes `(dh/dx, dh/dy)`, laid out like the heights.
     pub gradient: wgpu::TextureView,
-    /// R8Unorm lake coverage.
+    /// `R8Unorm` lake coverage.
     pub water: wgpu::TextureView,
-    /// RG16Float doubled-angle landform orientation.
+    /// `RG16Float` doubled-angle landform orientation.
     pub orientation: wgpu::TextureView,
-    /// R16Float metres to the nearest place without data.
+    /// `R16Float` metres to the nearest place without data.
     pub edge_distance: wgpu::TextureView,
     /// sRGB colour table: x is brightness, y is elevation.
     pub lut: wgpu::TextureView,

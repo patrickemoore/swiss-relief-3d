@@ -85,12 +85,14 @@ pub struct TileIndex {
 
 impl TileIndex {
     /// From, per level, the columns, rows and one bit per tile, row by row.
+    #[must_use]
     pub fn new(levels: Vec<(usize, usize, Vec<u8>)>) -> Self {
         Self { levels }
     }
 
     /// The index as a file: a level count, then per level the columns and
     /// rows as 32-bit integers and the bits.
+    #[must_use]
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut bytes = vec![self.levels.len() as u8];
         for (columns, rows, bits) in &self.levels {
@@ -118,6 +120,7 @@ impl TileIndex {
         Ok(Self { levels })
     }
 
+    #[must_use]
     pub fn has(&self, level: usize, x: usize, y: usize) -> bool {
         let Some((columns, rows, bits)) = self.levels.get(level) else { return false };
         let index = y * columns + x;
@@ -125,6 +128,7 @@ impl TileIndex {
     }
 
     /// How many tiles of `level` exist.
+    #[must_use]
     pub fn count(&self, level: usize) -> usize {
         self.levels[level].2.iter().map(|byte| byte.count_ones() as usize).sum()
     }
@@ -144,15 +148,15 @@ impl Scale {
         Self { offset: low, step: HEIGHT_STEP_M.max((high - low) / 65_000.0) }
     }
 
-    fn encode(&self, height: f32) -> u16 {
+    fn encode(self, height: f32) -> u16 {
         ((height - self.offset) / self.step).round().clamp(0.0, 65_535.0) as u16
     }
 
-    fn decode(&self, sample: u16) -> f32 {
-        self.offset + sample as f32 * self.step
+    fn decode(self, sample: u16) -> f32 {
+        self.offset + f32::from(sample) * self.step
     }
 
-    fn write(&self, bytes: &mut Vec<u8>) {
+    fn write(self, bytes: &mut Vec<u8>) {
         bytes.extend_from_slice(&self.offset.to_le_bytes());
         bytes.extend_from_slice(&self.step.to_le_bytes());
     }
@@ -181,7 +185,7 @@ fn push_planes(bytes: &mut Vec<u8>, values: impl Iterator<Item = u16> + Clone) {
 }
 
 fn planes(bytes: &[u8], count: usize) -> impl Iterator<Item = u16> + '_ {
-    (0..count).map(move |i| bytes[i] as u16 | (bytes[count + i] as u16) << 8)
+    (0..count).map(move |i| u16::from(bytes[i]) | u16::from(bytes[count + i]) << 8)
 }
 
 /// Appends a grid of samples as what is left of each after predicting it
@@ -242,6 +246,7 @@ fn inflate(bytes: &[u8]) -> Result<Vec<u8>> {
 }
 
 /// Packs one tile. At level 0 the two pyramids are the same and one is kept.
+#[must_use]
 pub fn encode_tile(tile: &Tile, level: usize) -> Vec<u8> {
     let mut raw = Vec::with_capacity(4 * TILE_SPAN * TILE_SPAN + TILE_SIZE * TILE_SIZE + 8);
     push_heights(&mut raw, &tile.plain, (level > 0).then_some(&tile.accentuated[..]), TILE_SPAN);
@@ -368,19 +373,19 @@ pub fn unpack(meta: Meta, base: &[u8], tiles: Arc<dyn TileSource>) -> Result<Ter
 
     let oriented @ [width, height] = info.rect(&meta, meta.orientation_size);
     let raw = sections.sized(2 * width * height)?;
-    let component = |i: usize, channel: usize| raw[channel * width * height + i] as i8 as f32 / 127.0;
+    let component = |i: usize, channel: usize| f32::from(raw[channel * width * height + i] as i8) / 127.0;
     let pairs: Vec<[f32; 2]> = (0..width * height).map(|i| [component(i, 0), component(i, 1)]).collect();
     let orientation = embed(&pairs, oriented, meta.orientation_size, [0.0, 0.0]);
 
     let metres: Vec<f32> =
-        sections.sized(count)?.iter().map(|&edge| edge as f32 / 255.0 * EDGE_DISTANCE_CAP_M).collect();
+        sections.sized(count)?.iter().map(|&edge| f32::from(edge) / 255.0 * EDGE_DISTANCE_CAP_M).collect();
     let edge_distance = embed(&metres, coarse, side, 0.0);
 
     let leaf_side = meta.size / LEAF_CELLS;
     let leafy @ [width, height] = info.rect(&meta, leaf_side);
     let count = width * height;
     let raw = sections.sized(4 * count)?;
-    let height_of = |sample: u16| LEAF_OFFSET_M + sample as f32 * LEAF_STEP_M;
+    let height_of = |sample: u16| LEAF_OFFSET_M + f32::from(sample) * LEAF_STEP_M;
     let ranges: Vec<[f32; 2]> = planes(&raw, count)
         .zip(planes(&raw[2 * count..], count))
         .map(|(low, high)| if low == LEAF_NO_DATA { NO_DATA } else { [height_of(low), height_of(high)] })

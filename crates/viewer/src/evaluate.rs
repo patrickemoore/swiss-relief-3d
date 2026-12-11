@@ -146,7 +146,9 @@ impl Frame {
     fn luminance(&self, pixel: Vec2) -> f32 {
         let luma = |x: f32, y: f32| {
             let i = 4 * self.index(Vec2::new(x, y));
-            (0.2126 * self.color[i] as f32 + 0.7152 * self.color[i + 1] as f32 + 0.0722 * self.color[i + 2] as f32)
+            (0.2126 * f32::from(self.color[i])
+                + 0.7152 * f32::from(self.color[i + 1])
+                + 0.0722 * f32::from(self.color[i + 2]))
                 / 255.0
         };
         let corner = (pixel - 0.5).floor();
@@ -158,7 +160,7 @@ impl Frame {
 
     /// The shading model's grey value in `0..=1`, before colour and haze.
     fn grey(&self, pixel: Vec2) -> f32 {
-        self.shading[4 * self.index(pixel)] as f32 / 255.0
+        f32::from(self.shading[4 * self.index(pixel)]) / 255.0
     }
 
     /// Fraction of pixels on slopes steeper than 15 degrees whose brightness
@@ -168,7 +170,7 @@ impl Frame {
         for &[grey, steep_flag, flat_grey, terrain] in self.shading.as_chunks::<4>().0 {
             if terrain > 127 && steep_flag > 127 {
                 steep += 1;
-                lost += (grey.abs_diff(flat_grey) as f32 / 255.0 < SAME_TONE) as u32;
+                lost += u32::from(f32::from(grey.abs_diff(flat_grey)) / 255.0 < SAME_TONE);
             }
         }
         (steep > 0).then(|| lost as f32 / steep as f32)
@@ -292,10 +294,10 @@ impl Tracker {
                 let smooth = box_filter(&box_filter(&values));
                 // Each smooth sample is centred `window - 1` frames into the run.
                 for (i, mean) in smooth.iter().enumerate() {
-                    residual += (values[i + window - 1] - mean).abs() as f64;
+                    residual += f64::from((values[i + window - 1] - mean).abs());
                 }
                 residual_count += smooth.len();
-                drift += smooth.windows(2).map(|pair| (pair[1] - pair[0]).abs() as f64).sum::<f64>();
+                drift += smooth.windows(2).map(|pair| f64::from((pair[1] - pair[0]).abs())).sum::<f64>();
                 drift_count += smooth.len() - 1;
             }
         }
@@ -335,7 +337,9 @@ pub fn run(terrain: &Terrain, options: &Options) -> Result<()> {
         (scene.viewpoints(), flights)
     };
     if options.quick {
-        flights.iter_mut().for_each(|flight| truncate(flight, 4.0));
+        for flight in &mut flights {
+            truncate(flight, 4.0);
+        }
     }
     let ridge_level = RIDGE_LEVEL.min(terrain.meta.levels - 1);
     let ridges = find_ridges(

@@ -15,6 +15,7 @@ pub struct ElevationStats {
 }
 
 impl ElevationStats {
+    #[must_use]
     pub fn compute(heights: &Grid<f32>) -> Self {
         Self::from_samples(heights.data().to_vec()).expect("a raster has at least one cell")
     }

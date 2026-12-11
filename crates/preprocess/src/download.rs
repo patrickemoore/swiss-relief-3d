@@ -25,7 +25,7 @@ pub fn http_agent() -> Result<ureq::Agent> {
     Ok(ureq::AgentBuilder::new()
         .tls_connector(Arc::new(tls))
         .timeout_connect(Duration::from_secs(20))
-        .timeout(Duration::from_secs(180))
+        .timeout(Duration::from_mins(3))
         .build())
 }
 
@@ -137,7 +137,7 @@ fn write_atomically(path: &Path, write: impl FnOnce(&mut BufWriter<File>) -> io:
     let partial = path.with_extension("part");
     let mut writer = BufWriter::new(File::create(&partial)?);
     write(&mut writer)?;
-    writer.into_inner().map_err(|error| error.into_error())?.sync_all()?;
+    writer.into_inner().map_err(std::io::IntoInnerError::into_error)?.sync_all()?;
     fs::rename(&partial, path)?;
     Ok(())
 }

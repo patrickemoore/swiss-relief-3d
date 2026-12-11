@@ -48,7 +48,7 @@ impl Readback {
         let padded_row_bytes = row_bytes.next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
         let buffer = gpu.device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("readback"),
-            size: (padded_row_bytes * texture.height()) as u64,
+            size: u64::from(padded_row_bytes * texture.height()),
             usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
             mapped_at_creation: false,
         });
@@ -59,7 +59,7 @@ impl Readback {
     /// Reads several textures with one submission, each into tightly packed
     /// rows of bytes. Blocks until the GPU has finished the frame.
     pub fn read_all(gpu: &Gpu, jobs: &[(&Readback, &wgpu::Texture)]) -> Result<Vec<Vec<u8>>> {
-        let mut encoder = gpu.device.create_command_encoder(&Default::default());
+        let mut encoder = gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
         for (readback, texture) in jobs {
             let layout = wgpu::TexelCopyBufferLayout {
                 offset: 0,

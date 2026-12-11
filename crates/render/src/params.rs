@@ -30,6 +30,7 @@ pub enum ShadingMode {
 impl ShadingMode {
     pub const ALL: [Self; 4] = [Self::Swiss, Self::Draped, Self::Realistic, Self::Hillshade];
 
+    #[must_use]
     pub fn label(self) -> &'static str {
         match self {
             Self::Swiss => "Swiss, camera-relative",
@@ -87,6 +88,7 @@ impl DebugView {
         Self::StreamedLevel,
     ];
 
+    #[must_use]
     pub fn label(self) -> &'static str {
         match self {
             Self::None => "Off",
@@ -109,12 +111,13 @@ impl DebugView {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
+#[allow(clippy::struct_excessive_bools, reason = "each flag is an independent shading switch in the UI")]
 pub struct ShadingParams {
     pub mode: ShadingMode,
 
     // 6.1 Camera-relative base light.
     pub light_mode: LightMode,
-    /// How far left of screen-up the light sits (theta_s).
+    /// How far left of screen-up the light sits (`theta_s`).
     pub light_screen_angle_deg: f32,
     /// Light angle above the image plane (epsilon).
     pub light_elevation_deg: f32,
@@ -160,7 +163,7 @@ pub struct ShadingParams {
     pub contrast_elevation_lo: f32,
     pub contrast_elevation_hi: f32,
     pub fog: bool,
-    /// Haze density at the lowland level, per kilometre (beta_0).
+    /// Haze density at the lowland level, per kilometre (`beta_0`).
     pub fog_density_per_km: f32,
     pub fog_scale_height_m: f32,
     /// Cap on `1 - T`, so the horizon keeps some form.
@@ -256,6 +259,7 @@ impl ShadingParams {
     /// shoulder and lights most visible slopes frontally. A lower light from
     /// farther left models them, and with a darker flat tone there is room
     /// above it for the lit slopes. More contrast and less haze go with it.
+    #[must_use]
     pub fn showcase() -> Self {
         Self {
             light_screen_angle_deg: 60.0,
@@ -270,6 +274,7 @@ impl ShadingParams {
     }
 
     /// Detail weights `k0..k3`, finest first.
+    #[must_use]
     pub fn detail_weights(&self) -> [f32; 4] {
         std::array::from_fn(|i| self.detail_weight * self.detail_falloff.powi(i as i32))
     }
@@ -288,6 +293,7 @@ impl ShadingParams {
 }
 
 /// Saved presets in [`PRESET_DIR`], sorted by name.
+#[must_use]
 pub fn list_presets() -> Vec<PathBuf> {
     let mut presets: Vec<PathBuf> = fs::read_dir(PRESET_DIR)
         .into_iter()
@@ -313,6 +319,7 @@ pub enum Condition {
 impl Condition {
     pub const ALL: [Self; 5] = [Self::Realistic, Self::Draped, Self::WorldFixed, Self::Full, Self::Headlight];
 
+    #[must_use]
     pub fn letter(self) -> char {
         match self {
             Self::Realistic => 'A',
@@ -323,10 +330,12 @@ impl Condition {
         }
     }
 
+    #[must_use]
     pub fn from_letter(letter: char) -> Option<Self> {
         Self::ALL.into_iter().find(|condition| condition.letter() == letter.to_ascii_uppercase())
     }
 
+    #[must_use]
     pub fn label(self) -> &'static str {
         match self {
             Self::Realistic => "A  Realistic",
@@ -337,6 +346,7 @@ impl Condition {
         }
     }
 
+    #[must_use]
     pub fn description(self) -> &'static str {
         match self {
             Self::Realistic => {
@@ -349,6 +359,7 @@ impl Condition {
         }
     }
 
+    #[must_use]
     pub fn params(self) -> ShadingParams {
         let base = ShadingParams::default();
         match self {
@@ -400,6 +411,7 @@ impl Ablation {
         Self::DepthEdges,
     ];
 
+    #[must_use]
     pub fn name(self) -> &'static str {
         match self {
             Self::LocalLight => "no_local_light",
@@ -412,6 +424,7 @@ impl Ablation {
     }
 
     /// The full method with this component removed.
+    #[must_use]
     pub fn params(self) -> ShadingParams {
         let mut params = Condition::Full.params();
         match self {

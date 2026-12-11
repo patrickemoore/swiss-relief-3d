@@ -197,7 +197,9 @@ fn snapshot(terrain: &Terrain, args: &SnapshotArgs) -> Result<()> {
     viewpoints
         .extend(places.iter().map(|place| Viewpoint { name: place.id, pose: place.pose(&headless.ground, z_scale) }));
     if args.view == "list" {
-        viewpoints.iter().for_each(|view| println!("{}", view.name));
+        for view in &viewpoints {
+            println!("{}", view.name);
+        }
         return Ok(());
     }
     let pose = match (args.pose.as_deref(), args.orbit.as_deref()) {

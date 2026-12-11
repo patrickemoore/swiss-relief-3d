@@ -176,6 +176,7 @@ impl Labels {
     /// The built-in gazetteer for a terrain whose south-west corner is at
     /// `origin_lv95` and whose data covers `region` (west, south, east and
     /// north in local metres).
+    #[must_use]
     pub fn builtin(origin_lv95: [f64; 2], region: [f32; 4]) -> Self {
         let records: Vec<Record> = serde_json::from_str(GAZETTEER).expect("the embedded gazetteer is valid");
         Self::new(records, origin_lv95, region)
@@ -213,11 +214,13 @@ impl Labels {
     }
 
     /// The names placed by the last [`Labels::update`].
+    #[must_use]
     pub fn placed(&self) -> &[Placed] {
         &self.placed
     }
 
     /// Whether names are still fading, so that another frame is needed.
+    #[must_use]
     pub fn animating(&self) -> bool {
         self.animating
     }

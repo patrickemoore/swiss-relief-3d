@@ -55,7 +55,7 @@ pub fn list_tile_ranges(
     north_km: RangeInclusive<u32>,
     strips: usize,
 ) -> Result<Vec<TileRef>> {
-    let corner = |east: u32, north: u32| lv95::to_wgs84(east as f64 * TILE_SIZE_M, north as f64 * TILE_SIZE_M);
+    let corner = |east: u32, north: u32| lv95::to_wgs84(f64::from(east) * TILE_SIZE_M, f64::from(north) * TILE_SIZE_M);
     // The LV95 grid is slightly rotated against the graticule, so take the
     // extremes of all four corners.
     let corners = [
@@ -127,7 +127,7 @@ fn keep_newest(newest: &mut Newest, tile: TileRef) {
 }
 
 /// Parses an item such as `swissalti3d_2019_2639-1153` and picks its 2 m
-/// GeoTIFF asset.
+/// `GeoTIFF` asset.
 fn parse_item(item: &Value) -> Option<TileRef> {
     let mut parts = item["id"].as_str()?.split('_').skip(1);
     let year = parts.next()?.parse().ok()?;
@@ -135,7 +135,10 @@ fn parse_item(item: &Value) -> Option<TileRef> {
     let url = item["assets"]
         .as_object()?
         .iter()
-        .find(|(name, asset)| name.ends_with(".tif") && asset["eo:gsd"].as_f64() == Some(SOURCE_GSD))
+        .find(|(name, asset)| {
+            std::path::Path::new(name).extension().is_some_and(|ext| ext.eq_ignore_ascii_case("tif"))
+                && asset["eo:gsd"].as_f64() == Some(SOURCE_GSD)
+        })
         .and_then(|(_, asset)| asset["href"].as_str())?;
     Some(TileRef { east_km: east_km.parse().ok()?, north_km: north_km.parse().ok()?, year, url: url.to_owned() })
 }

@@ -1,11 +1,12 @@
-//! sRGB and OKLab conversions.
+//! sRGB and `OKLab` conversions.
 //!
-//! The colour table is built in OKLab because it interpolates without the
+//! The colour table is built in `OKLab` because it interpolates without the
 //! muddy midtones of sRGB blending (Björn Ottosson, 2020).
 
 pub type Rgb = [f32; 3];
 pub type Lab = [f32; 3];
 
+#[must_use]
 pub fn srgb_to_linear(c: f32) -> f32 {
     if c <= 0.04045 {
         c / 12.92
@@ -14,6 +15,7 @@ pub fn srgb_to_linear(c: f32) -> f32 {
     }
 }
 
+#[must_use]
 pub fn linear_to_srgb(c: f32) -> f32 {
     if c <= 0.003_130_8 {
         c * 12.92
@@ -22,6 +24,8 @@ pub fn linear_to_srgb(c: f32) -> f32 {
     }
 }
 
+#[must_use]
+#[allow(clippy::many_single_char_names, reason = "the names follow the Oklab definition")]
 pub fn linear_to_oklab([r, g, b]: Rgb) -> Lab {
     let l = (0.412_221_47 * r + 0.536_332_55 * g + 0.051_445_995 * b).cbrt();
     let m = (0.211_903_5 * r + 0.680_699_5 * g + 0.107_396_96 * b).cbrt();
@@ -33,6 +37,8 @@ pub fn linear_to_oklab([r, g, b]: Rgb) -> Lab {
     ]
 }
 
+#[must_use]
+#[allow(clippy::many_single_char_names, reason = "the names follow the Oklab definition")]
 pub fn oklab_to_linear([lightness, a, b]: Lab) -> Rgb {
     let l = (lightness + 0.396_337_78 * a + 0.215_803_76 * b).powi(3);
     let m = (lightness - 0.105_561_346 * a - 0.063_854_17 * b).powi(3);
@@ -44,17 +50,20 @@ pub fn oklab_to_linear([lightness, a, b]: Lab) -> Rgb {
     ]
 }
 
-/// OKLab from an 8-bit sRGB triple such as `0xb4c4ae`.
+/// `OKLab` from an 8-bit sRGB triple such as `0xb4c4ae`.
+#[must_use]
 pub fn oklab_from_hex(hex: u32) -> Lab {
     let channel = |shift: u32| srgb_to_linear(((hex >> shift) & 0xff) as f32 / 255.0);
     linear_to_oklab([channel(16), channel(8), channel(0)])
 }
 
-/// 8-bit sRGB from OKLab, clipped to the gamut.
+/// 8-bit sRGB from `OKLab`, clipped to the gamut.
+#[must_use]
 pub fn oklab_to_srgb8(lab: Lab) -> [u8; 3] {
     oklab_to_linear(lab).map(|c| (linear_to_srgb(c.clamp(0.0, 1.0)) * 255.0).round() as u8)
 }
 
+#[must_use]
 pub fn mix(a: Lab, b: Lab, t: f32) -> Lab {
     [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
 }
@@ -65,9 +74,9 @@ mod tests {
 
     #[test]
     fn round_trips_through_oklab() {
-        for hex in [0x000000, 0xffffff, 0xb4c4ae, 0x4a5878, 0xff8000] {
+        for hex in [0x0000_0000, 0x00ff_ffff, 0x00b4_c4ae, 0x004a_5878, 0x00ff_8000] {
             let [r, g, b] = oklab_to_srgb8(oklab_from_hex(hex));
-            let back = (r as u32) << 16 | (g as u32) << 8 | b as u32;
+            let back = u32::from(r) << 16 | u32::from(g) << 8 | u32::from(b);
             assert_eq!(back, hex);
         }
     }

@@ -53,6 +53,7 @@ pub enum TrailClass {
 }
 
 impl TrailClass {
+    #[must_use]
     pub fn from_byte(byte: u8) -> Option<Self> {
         match byte {
             1 => Some(Self::Hiking),
@@ -63,6 +64,7 @@ impl TrailClass {
     }
 
     /// The class named by swissTLM3D's `WANDERWEGE` attribute.
+    #[must_use]
     pub fn from_swisstlm3d(value: &str) -> Option<Self> {
         match value.trim() {
             "Wanderweg" => Some(Self::Hiking),
@@ -81,6 +83,7 @@ pub struct Polyline {
 }
 
 impl Polyline {
+    #[must_use]
     pub fn length(&self) -> f32 {
         self.points.windows(2).map(|pair| distance(pair[0], pair[1])).sum()
     }
@@ -120,6 +123,7 @@ pub fn open(dir: &Path, meta: &Meta) -> Result<Option<Trails>> {
     Ok(Some(Trails { index, source: Arc::new(source) }))
 }
 
+#[must_use]
 pub fn tile_path(trails_dir: &Path, level: usize, x: usize, y: usize) -> PathBuf {
     trails_dir.join(level.to_string()).join(format!("{x}_{y}.bin"))
 }
@@ -162,6 +166,7 @@ fn distance_to_segment(p: [f32; 2], a: [f32; 2], b: [f32; 2]) -> f32 {
 
 /// Douglas–Peucker: the fewest of `points` that stay within `tolerance` of
 /// the original line.
+#[must_use]
 pub fn simplify(points: &[[f32; 2]], tolerance: f32) -> Vec<[f32; 2]> {
     if points.len() <= 2 {
         return points.to_vec();
@@ -191,6 +196,7 @@ pub fn simplify(points: &[[f32; 2]], tolerance: f32) -> Vec<[f32; 2]> {
 }
 
 /// Adds vertices so that no segment is longer than `max_length`.
+#[must_use]
 pub fn densify(points: &[[f32; 2]], max_length: f32) -> Vec<[f32; 2]> {
     let mut out = Vec::with_capacity(points.len());
     for (i, &point) in points.iter().enumerate() {
@@ -269,6 +275,7 @@ fn clip_polyline(line: &Polyline, min: [f32; 2], max: [f32; 2]) -> Vec<Polyline>
 /// Cuts polylines into the tiles of `level`, each clipped to its tile plus
 /// the margin. `cell0` is the cell size of level 0, `size` the terrain's
 /// side in cells of level 0.
+#[must_use]
 pub fn cut(polylines: &[Polyline], level: usize, cell0: f32, size: usize) -> BTreeMap<[usize; 2], Vec<Polyline>> {
     let cell = cell0 * (1 << level) as f32;
     let tile_metres = TILE_SIZE as f32 * cell;
@@ -318,7 +325,7 @@ fn get_varint(bytes: &[u8], at: &mut usize) -> Result<u32> {
         ensure!(*at < bytes.len(), "a trail tile is cut short");
         let byte = bytes[*at];
         *at += 1;
-        value |= ((byte & 0x7f) as u32) << shift;
+        value |= u32::from(byte & 0x7f) << shift;
         if byte & 0x80 == 0 {
             return Ok(value);
         }
@@ -342,6 +349,7 @@ fn tile_frame(level: usize, tile: [usize; 2], cell0: f32) -> ([f32; 2], f32) {
     ([tile[0] as f32 * tile_metres, tile[1] as f32 * tile_metres], cell / UNITS_PER_CELL)
 }
 
+#[must_use]
 pub fn encode_tile(polylines: &[Polyline], level: usize, tile: [usize; 2], cell0: f32) -> Vec<u8> {
     let (origin, unit) = tile_frame(level, tile, cell0);
     let mut bytes = Vec::new();

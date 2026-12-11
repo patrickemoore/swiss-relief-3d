@@ -37,6 +37,7 @@ impl Default for OrientationParams {
 
 /// Computes the doubled-angle orientation field of a square terrain from its
 /// height pyramid.
+#[must_use]
 pub fn orientation_field(heights: &[Grid<f32>], base_cell: f32, params: &OrientationParams) -> Grid<[f32; 2]> {
     let level = params.source_level.min(heights.len() - 1);
     let cell = base_cell * (1u64 << level) as f32;
@@ -51,6 +52,7 @@ pub fn orientation_field(heights: &[Grid<f32>], base_cell: f32, params: &Orienta
 /// level's south-west corner. It may reach beyond the level, where it is
 /// zero: a terrain that fills only part of its square has no landforms
 /// elsewhere.
+#[must_use]
 pub fn orientation_of_level(
     heights: &Grid<f32>,
     cell: f32,

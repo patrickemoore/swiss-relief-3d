@@ -37,6 +37,7 @@ pub struct Playback {
     pub time: f32,
 }
 
+#[allow(clippy::struct_excessive_bools, reason = "each flag is an independent viewer toggle")]
 pub struct Session {
     /// Side 0 fills the screen, or its left part when the split is enabled.
     pub sides: [SideState; 2],
@@ -241,16 +242,13 @@ impl Session {
     }
 
     pub fn toggle_recording(&mut self) {
-        match self.recorder.take() {
-            Some(recorder) => {
-                let path = recorder.finish();
-                self.status = format!("Recorded {:.1} s; save it to keep it", path.duration());
-                self.recording = Some(path);
-            }
-            None => {
-                self.recorder = Some(Recorder::new(&self.path_name, self.controller.pose()));
-                self.status = "Recording the camera".to_owned();
-            }
+        if let Some(recorder) = self.recorder.take() {
+            let path = recorder.finish();
+            self.status = format!("Recorded {:.1} s; save it to keep it", path.duration());
+            self.recording = Some(path);
+        } else {
+            self.recorder = Some(Recorder::new(&self.path_name, self.controller.pose()));
+            "Recording the camera".clone_into(&mut self.status);
         }
     }
 
@@ -287,22 +285,19 @@ impl Session {
     /// Advances the camera by `dt` seconds and returns the pose to render.
     pub fn advance(&mut self, input: &CameraInput, dt: f32) -> Pose {
         let z_scale = self.z_scale();
-        let pose = match &mut self.playback {
-            Some(playback) => {
-                playback.time += dt;
-                let pose = playback.path.sample(playback.time);
-                if playback.time >= playback.path.duration() {
-                    self.stop_playback();
-                }
-                pose
+        let pose = if let Some(playback) = &mut self.playback {
+            playback.time += dt;
+            let pose = playback.path.sample(playback.time);
+            if playback.time >= playback.path.duration() {
+                self.stop_playback();
             }
-            None => {
-                if input.steers() {
-                    (self.place, self.at_home) = (None, false);
-                }
-                self.controller.update(input, dt, &self.ground, z_scale);
-                self.controller.pose()
+            pose
+        } else {
+            if input.steers() {
+                (self.place, self.at_home) = (None, false);
             }
+            self.controller.update(input, dt, &self.ground, z_scale);
+            self.controller.pose()
         };
         if let Some(recorder) = &mut self.recorder {
             recorder.advance(pose, dt);

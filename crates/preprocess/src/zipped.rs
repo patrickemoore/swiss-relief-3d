@@ -69,9 +69,9 @@ pub fn list(agent: &Agent, url: &str) -> Result<Vec<Entry>> {
         .windows(4)
         .rposition(|window| window == [0x50, 0x4b, 0x05, 0x06])
         .context("no end-of-central-directory record: not a zip archive")?;
-    let mut entries = u16_at(&tail, eocd + 10) as u64;
-    let mut directory_size = u32_at(&tail, eocd + 12) as u64;
-    let mut directory_offset = u32_at(&tail, eocd + 16) as u64;
+    let mut entries = u64::from(u16_at(&tail, eocd + 10));
+    let mut directory_size = u64::from(u32_at(&tail, eocd + 12));
+    let mut directory_offset = u64::from(u32_at(&tail, eocd + 16));
     if entries == 0xffff || directory_size == 0xffff_ffff || directory_offset == 0xffff_ffff {
         // Zip64: a locator just before the record points at the zip64 record.
         let locator = eocd.checked_sub(20).filter(|&at| tail[at..at + 4] == [0x50, 0x4b, 0x06, 0x07]);
@@ -97,12 +97,12 @@ pub fn list(agent: &Agent, url: &str) -> Result<Vec<Entry>> {
     let mut at = 0;
     while at + 46 <= directory.len() && directory[at..at + 4] == [0x50, 0x4b, 0x01, 0x02] {
         let method = u16_at(&directory, at + 10);
-        let mut compressed = u32_at(&directory, at + 20) as u64;
-        let mut uncompressed = u32_at(&directory, at + 24) as u64;
+        let mut compressed = u64::from(u32_at(&directory, at + 20));
+        let mut uncompressed = u64::from(u32_at(&directory, at + 24));
         let name_length = u16_at(&directory, at + 28) as usize;
         let extra_length = u16_at(&directory, at + 30) as usize;
         let comment_length = u16_at(&directory, at + 32) as usize;
-        let mut header_offset = u32_at(&directory, at + 42) as u64;
+        let mut header_offset = u64::from(u32_at(&directory, at + 42));
         let name = String::from_utf8_lossy(&directory[at + 46..at + 46 + name_length]).replace('\\', "/");
         // Sizes and offsets that overflow 32 bits are in a zip64 extra field.
         let extra = &directory[at + 46 + name_length..at + 46 + name_length + extra_length];
@@ -168,7 +168,7 @@ pub fn fetch(agent: &Agent, url: &str, entry: &Entry, dest: &Path) -> Result<()>
     let mut header = [0u8; 30];
     fetch_range(agent, url, entry.header_offset, entry.header_offset + 29)?.read_exact(&mut header)?;
     ensure!(header[..4] == [0x50, 0x4b, 0x03, 0x04], "{}: a malformed local header", entry.name);
-    let data_start = entry.header_offset + 30 + u16_at(&header, 26) as u64 + u16_at(&header, 28) as u64;
+    let data_start = entry.header_offset + 30 + u64::from(u16_at(&header, 26)) + u64::from(u16_at(&header, 28));
     if let Some(parent) = dest.parent() {
         fs::create_dir_all(parent)?;
     }

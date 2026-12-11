@@ -132,7 +132,7 @@ impl LocalLightPipelines {
                 layout: Some(&layout),
                 module: &module,
                 entry_point: Some(entry_point),
-                compilation_options: Default::default(),
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
                 cache: None,
             })
         };

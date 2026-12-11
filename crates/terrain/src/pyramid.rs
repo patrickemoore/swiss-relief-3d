@@ -40,6 +40,7 @@ const BAND_ROWS: usize = 64;
 /// centred between two fine texels. An odd kernel centred on a fine texel
 /// would shift every level by half a fine texel, and by level 7 landform
 /// shading would sit hundreds of metres away from the geometry.
+#[must_use]
 pub fn downsample(fine: &Grid<f32>) -> Grid<f32> {
     let (fine_w, fine_h) = (fine.width(), fine.height());
     let (coarse_w, coarse_h) = ((fine_w / 2).max(1), (fine_h / 2).max(1));
@@ -101,6 +102,7 @@ fn accentuate(smoothed: &Grid<f32>, fine: &Grid<f32>, cell: f32, params: &Accent
 
 /// Derives the next-coarser level from `fine`. `cell` is the cell size of the
 /// level being made.
+#[must_use]
 pub fn next_level(fine: &Grid<f32>, cell: f32, accentuation: Option<&Accentuation>) -> Grid<f32> {
     let smoothed = downsample(fine);
     match accentuation {
@@ -114,6 +116,7 @@ pub fn next_level(fine: &Grid<f32>, cell: f32, accentuation: Option<&Accentuatio
 /// With `accentuation`, each smoothed level is sharpened before the next one
 /// is derived from it, so preserved crest heights carry through to the
 /// coarsest levels.
+#[must_use]
 pub fn build_heights(base: Grid<f32>, cell: f32, accentuation: Option<&Accentuation>) -> Vec<Grid<f32>> {
     let mut levels = vec![base];
     while levels.last().is_some_and(|level| level.width() > 1 || level.height() > 1) {
@@ -129,6 +132,7 @@ pub fn build_heights(base: Grid<f32>, cell: f32, accentuation: Option<&Accentuat
 /// `dh/dy` is the derivative toward **north**. The renderer builds normals as
 /// `normalize(-z * gx, -z * gy, 1)`; storing gradients instead of normals
 /// keeps trilinear filtering meaningful, because gradients average linearly.
+#[must_use]
 pub fn gradient(heights: &Grid<f32>, cell: f32) -> Grid<[f32; 2]> {
     let (width, height) = (heights.width(), heights.height());
     let derivative = |low: usize, high: usize, sample: &dyn Fn(usize) -> f32| {
@@ -146,6 +150,7 @@ pub fn gradient(heights: &Grid<f32>, cell: f32) -> Grid<[f32; 2]> {
 }
 
 /// Gradients for every level, each at its own cell size.
+#[must_use]
 pub fn build_gradients(heights: &[Grid<f32>], cell: f32) -> Vec<Grid<[f32; 2]>> {
     heights.iter().enumerate().map(|(level, grid)| gradient(grid, cell * (1u64 << level) as f32)).collect()
 }

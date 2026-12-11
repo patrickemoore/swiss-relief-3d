@@ -164,6 +164,7 @@ fn main() -> Result<()> {
 }
 
 fn pack_for_web(args: &WebArgs) -> Result<()> {
+    const MEGABYTE: f64 = 1_048_576.0;
     let terrain =
         Terrain::open(&args.data).with_context(|| format!("loading the dataset in {}", args.data.display()))?;
     let started = Instant::now();
@@ -175,7 +176,6 @@ fn pack_for_web(args: &WebArgs) -> Result<()> {
         copy_dir(&from, &to).with_context(|| format!("copying {} to {}", from.display(), to.display()))?;
     }
 
-    const MEGABYTE: f64 = 1_048_576.0;
     println!("wrote {} in {:.1} s", args.out.display(), started.elapsed().as_secs_f32());
     println!("  loaded up front  {:8.1} MB", report.base_bytes as f64 / MEGABYTE);
     for (level, (&tiles, &bytes)) in

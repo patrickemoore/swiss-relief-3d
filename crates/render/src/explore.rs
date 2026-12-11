@@ -32,6 +32,7 @@ const LIGHT_SETTLED: f32 = 1e-4;
 const COUNTRY_SIDES: f32 = 2.0;
 
 /// The view a terrain opens on, for a view `aspect` times as wide as high.
+#[must_use]
 pub fn opening_view(meta: &Meta, aspect: f32) -> OrbitView {
     opening_view_within(meta, Vec2::new(aspect, 1.0), [0.0; 4])
 }
@@ -39,6 +40,7 @@ pub fn opening_view(meta: &Meta, aspect: f32) -> OrbitView {
 /// The view a terrain opens on in a `viewport` whose edges are partly
 /// covered: `insets` are the widths covered at the top, right, bottom and
 /// left, in the units of the viewport.
+#[must_use]
 pub fn opening_view_within(meta: &Meta, viewport: Vec2, insets: [f32; 4]) -> OrbitView {
     let [west, south, east, north] = meta.view_region();
     let side = (east - west).min(north - south);
@@ -121,6 +123,7 @@ pub struct Explorer {
 impl Explorer {
     /// Opens on the whole terrain. The first look is the method at its
     /// best, the second ordinary lighting to compare it with.
+    #[must_use]
     pub fn new(terrain: &Terrain, ground: Ground, aspect: f32) -> Self {
         let params = ShadingParams::showcase();
         let z_scale = params.geometry_exaggeration;
@@ -146,16 +149,19 @@ impl Explorer {
         }
     }
 
+    #[must_use]
     pub fn places(&self) -> &[Place] {
         &self.places
     }
 
     /// Vertical scale the camera collides with: the first look's geometry.
     /// Vertical exaggeration of the drawn terrain.
+    #[must_use]
     pub fn z_scale(&self) -> f32 {
         self.looks[0].params.geometry_exaggeration
     }
 
+    #[must_use]
     pub fn params(&self, look: usize) -> &ShadingParams {
         &self.looks[look].params
     }
@@ -166,6 +172,7 @@ impl Explorer {
         &mut self.looks[look].params
     }
 
+    #[must_use]
     pub fn compare(&self) -> Option<f32> {
         self.compare
     }
@@ -208,11 +215,13 @@ impl Explorer {
         self.tour = (on && !self.places.is_empty()).then_some(Tour { current: None, dwell: 0.0 });
     }
 
+    #[must_use]
     pub fn touring(&self) -> bool {
         self.tour.is_some()
     }
 
     /// The place a tour is at or on its way to.
+    #[must_use]
     pub fn tour_place(&self) -> Option<&Place> {
         self.tour.as_ref()?.current.map(|index| &self.places[index])
     }
@@ -337,7 +346,7 @@ mod tests {
         for _ in 0..(60.0 * (IDLE_AFTER_S + 3.0)) as usize {
             assert!(!explorer.frame(&input(), DT).settled || explorer.idle <= IDLE_AFTER_S + DT);
         }
-        assert!(explorer.controller.view().heading != heading);
+        assert_ne!(explorer.controller.view().heading, heading);
 
         // A drag takes the view back; it stops turning by itself.
         let drag = CameraInput { dragging: true, ..input() };

@@ -71,7 +71,7 @@ impl Headless {
             tile_budget: None,
             trails: self.trails,
         };
-        let mut encoder = self.gpu.device.create_command_encoder(&Default::default());
+        let mut encoder = self.gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
         self.renderer.render(&self.gpu, &mut encoder, &self.output.view, &input)?;
         self.renderer.timers.resolve(&mut encoder);
         self.gpu.queue.submit([encoder.finish()]);

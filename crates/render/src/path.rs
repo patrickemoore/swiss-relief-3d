@@ -58,12 +58,14 @@ pub struct CameraPath {
 }
 
 impl CameraPath {
+    #[must_use]
     pub fn duration(&self) -> f32 {
         self.keyframes.last().map_or(0.0, |key| key.time)
     }
 
     /// The pose at `time`, clamped to the ends of the path. Angles
     /// interpolate along the shorter way round.
+    #[must_use]
     pub fn sample(&self, time: f32) -> Pose {
         let next = self.keyframes.partition_point(|key| key.time <= time);
         let (Some(a), Some(b)) = (self.keyframes.get(next.wrapping_sub(1)), self.keyframes.get(next)) else {
@@ -92,6 +94,7 @@ impl CameraPath {
 }
 
 /// Saved paths in [`PATH_DIR`], sorted by name.
+#[must_use]
 pub fn list_saved_paths() -> Vec<PathBuf> {
     let mut paths: Vec<PathBuf> = fs::read_dir(PATH_DIR)
         .into_iter()
@@ -111,11 +114,13 @@ pub struct Recorder {
 }
 
 impl Recorder {
+    #[must_use]
     pub fn new(name: &str, start: Pose) -> Self {
         let path = CameraPath { name: name.to_owned(), keyframes: vec![Keyframe { time: 0.0, pose: start }] };
         Self { path, elapsed: 0.0 }
     }
 
+    #[must_use]
     pub fn elapsed(&self) -> f32 {
         self.elapsed
     }
@@ -127,6 +132,7 @@ impl Recorder {
         }
     }
 
+    #[must_use]
     pub fn finish(self) -> CameraPath {
         self.path
     }
@@ -154,12 +160,14 @@ pub struct Place {
 
 impl Place {
     /// The camera pose of the place's view.
+    #[must_use]
     pub fn pose(&self, ground: &Ground, z_scale: f32) -> Pose {
         self.view.pose(ground, z_scale)
     }
 }
 
 /// The named places that lie on a terrain.
+#[must_use]
 pub fn places(terrain: &Terrain) -> Vec<Place> {
     let [origin_east, origin_north] = terrain.meta.origin_lv95;
     let [west, south, east, north] = terrain.meta.data_region();
@@ -231,6 +239,7 @@ impl<'a> Scene<'a> {
 
     /// The fixed evaluation viewpoints: two top-down, four oblique at 45
     /// degrees, four low at 15 degrees and two toward the horizon.
+    #[must_use]
     pub fn viewpoints(&self) -> Vec<Viewpoint> {
         let extent = self.extent;
         let centre = self.surface(self.at(0.5, 0.5));
@@ -270,6 +279,7 @@ impl<'a> Scene<'a> {
     /// The three evaluation flights: an orbit around the highest summit, a
     /// high flyover and a low valley run. A region too small to hold a
     /// valley has no valley run.
+    #[must_use]
     pub fn flights(&self) -> Vec<CameraPath> {
         let mut flights = vec![self.summit_orbit(), self.high_flyover(), self.valley_run()];
         flights.retain(|flight| !flight.keyframes.is_empty());
@@ -278,6 +288,7 @@ impl<'a> Scene<'a> {
 
     /// A full turn on the spot. The terrain does not move relative to the
     /// camera, so any change of shading at a terrain point is light swim.
+    #[must_use]
     pub fn rotation_in_place(&self) -> CameraPath {
         const DURATION_S: f32 = 20.0;
         let xy = self.at(0.5, 0.2);

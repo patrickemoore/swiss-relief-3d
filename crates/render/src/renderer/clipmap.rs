@@ -41,6 +41,7 @@ use relief_terrain::{Grid, Terrain, Tile};
 pub const FULL_REACH: usize = 8;
 
 /// Texels along one side of a window that reaches `reach` tiles.
+#[must_use]
 pub fn window_texels(reach: usize) -> u32 {
     (reach * TILE_SIZE) as u32
 }
@@ -76,6 +77,7 @@ pub struct TileRect {
 impl TileRect {
     pub const EMPTY: Self = Self { min: [0, 0], max: [0, 0] };
 
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.min[0] >= self.max[0] || self.min[1] >= self.max[1]
     }
@@ -92,6 +94,7 @@ impl TileRect {
         }
     }
 
+    #[must_use]
     pub fn contains(&self, tile: [i32; 2]) -> bool {
         (self.min[0]..self.max[0]).contains(&tile[0]) && (self.min[1]..self.max[1]).contains(&tile[1])
     }
@@ -230,6 +233,7 @@ pub struct Prepared {
 impl Prepared {
     /// Turns a tile into what its textures take. `cell` is the cell size of
     /// level 0 in metres.
+    #[must_use]
     pub fn new(level: usize, tile: [i32; 2], data: &Tile, cell: f32) -> Self {
         let cell = cell * (1u64 << level) as f32;
         let pyramids = [(pyramid_layer(level, false), &data.plain), (pyramid_layer(level, true), &data.accentuated)];
@@ -261,6 +265,7 @@ pub trait TileFeed {
 /// Makes up the tile of the finest tiled level at `tile` by interpolating
 /// the first whole level of both pyramids. Where there is no data that level
 /// holds a smooth continuation of the terrain.
+#[must_use]
 pub fn derive_from_whole(whole: &[Grid<f32>; 2], tile: [i32; 2]) -> Tile {
     let side = whole[0].width() as f32;
     let upsample = |grid: &Grid<f32>| -> Vec<f32> {
@@ -276,6 +281,7 @@ pub fn derive_from_whole(whole: &[Grid<f32>; 2], tile: [i32; 2]) -> Tile {
 
 /// Makes up a tile by interpolating `parent`, the tile of the next-coarser
 /// level that covers it.
+#[must_use]
 pub fn derive_from_parent(parent: &Tile, tile: [i32; 2]) -> Tile {
     let parent_tile = [tile[0] >> 1, tile[1] >> 1];
     // The parent's heights start one texel before its first texel.
@@ -378,6 +384,7 @@ pub struct ThreadedFeed {
 
 #[cfg(not(target_arch = "wasm32"))]
 impl ThreadedFeed {
+    #[must_use]
     pub fn new(terrain: &Terrain) -> Self {
         let (finished, prepared) = mpsc::channel();
         Self { loader: Arc::new(TileLoader::new(terrain)), finished, prepared }
@@ -428,6 +435,7 @@ pub struct Clipmap {
 impl Clipmap {
     /// `reach` is how many tiles along a side each window holds, an even
     /// number up to [`FULL_REACH`].
+    #[must_use]
     pub fn new(device: &wgpu::Device, terrain: &Terrain, feed: Box<dyn TileFeed>, reach: usize) -> Self {
         assert!(reach.is_multiple_of(2) && (2..=FULL_REACH).contains(&reach), "a window cannot reach {reach} tiles");
         let side = window_texels(reach);
@@ -546,11 +554,13 @@ impl Clipmap {
     }
 
     /// For every streamed level, the tiles its window holds or is loading.
+    #[must_use]
     pub fn targets(&self) -> [TileRect; TILED_LEVELS] {
         std::array::from_fn(|level| self.windows[level].target)
     }
 
     /// Tiles still to be uploaded before every window is complete.
+    #[must_use]
     pub fn missing_tiles(&self) -> usize {
         let area = |rect: &TileRect| ((rect.max[0] - rect.min[0]) * (rect.max[1] - rect.min[1])).max(0) as usize;
         self.windows.iter().map(|window| area(&window.target) - area(&window.loaded)).sum()
@@ -562,6 +572,7 @@ impl Clipmap {
     /// A level fades into the next-coarser one toward the sides of its
     /// rectangle. Where a side is the edge of the terrain there is nothing
     /// to fade into, so that side is moved out of reach.
+    #[must_use]
     pub fn loaded_regions(&self) -> [[f32; 4]; TILED_LEVELS] {
         std::array::from_fn(|level| {
             let loaded = self.windows[level].loaded;

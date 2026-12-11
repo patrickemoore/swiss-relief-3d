@@ -56,6 +56,7 @@ const SKIRT_DEPTH_M: f32 = 400.0;
 /// the shading samples the level `bias` above the one whose cells are that
 /// size, blended with the next. Half a level is spared, so that a finer
 /// level is there before it is needed.
+#[must_use]
 pub fn finest_visible_level(clearance: f32, pixel_angle: f32, cell: f32, bias: f32) -> usize {
     let cells_per_pixel = pixel_angle * clearance.max(1.0) / cell;
     (cells_per_pixel.log2() + bias - 0.5).floor().max(0.0) as usize
@@ -138,6 +139,7 @@ impl Targets {
         }
     }
 
+    #[must_use]
     pub fn half_size(&self) -> [u32; 2] {
         self.size.map(|side| side.div_ceil(2))
     }
@@ -220,6 +222,7 @@ impl Renderer {
     /// [`render`](Self::render) will draw into. The terrain's tiles are read
     /// from its own source on worker threads.
     #[cfg(not(target_arch = "wasm32"))]
+    #[must_use]
     pub fn new(gpu: &Gpu, terrain: &Terrain, output_format: wgpu::TextureFormat, size: [u32; 2]) -> Self {
         let feed = Box::new(clipmap::ThreadedFeed::new(terrain));
         let trails = terrain.trails.as_ref().map(|trails| {
@@ -233,6 +236,7 @@ impl Renderer {
     /// with `reach` tiles along a side of each streamed level loaded around
     /// the camera: [`clipmap::FULL_REACH`] or, where tiles are costly, less.
     /// `trails` is where the hiking trails come from, if there are any.
+    #[must_use]
     pub fn with_feed(
         gpu: &Gpu,
         terrain: &Terrain,
@@ -262,7 +266,7 @@ impl Renderer {
 
         let config =
             ShaderConfig { window_texels: clipmap::window_texels(reach), float_filtering: gpu.float_filtering };
-        let pass = TerrainPass::new(device, &config);
+        let pass = TerrainPass::new(device, config);
         let trails = trails.map(|(index, feed)| TrailLayer::new(device, &config, &pass, index, feed));
         let frame = util::uniform_buffer::<FrameUniform>(device, "frame uniform");
         let frame_group = util::bind_group(
@@ -299,7 +303,7 @@ impl Renderer {
         });
 
         let targets = Targets::new(device, size, config.log_depth_format());
-        let post = PostPass::new(device, &config, output_format, &frame, &targets);
+        let post = PostPass::new(device, config, output_format, &frame, &targets);
         Self {
             meta: terrain.meta.clone(),
             config,
@@ -320,6 +324,7 @@ impl Renderer {
         }
     }
 
+    #[must_use]
     pub fn targets(&self) -> &Targets {
         &self.targets
     }

@@ -105,7 +105,7 @@ struct Input {
 
 impl Input {
     fn axis(&self, negative: KeyCode, positive: KeyCode) -> f32 {
-        self.keys.contains(&positive) as i32 as f32 - self.keys.contains(&negative) as i32 as f32
+        i32::from(self.keys.contains(&positive)) as f32 - i32::from(self.keys.contains(&negative)) as f32
     }
 
     /// The camera's input for one frame; resets the accumulated motion.
@@ -391,8 +391,8 @@ impl Viewer {
             Err(wgpu::SurfaceError::Timeout) => return Ok(()),
             Err(error) => return Err(error).context("acquiring the next frame"),
         };
-        let view = frame.texture.create_view(&Default::default());
-        let mut encoder = self.gpu.device.create_command_encoder(&Default::default());
+        let view = frame.texture.create_view(&wgpu::TextureViewDescriptor::default());
+        let mut encoder = self.gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
         self.renderer.render(&self.gpu, &mut encoder, &view, &frame_input)?;
 
         let paint_jobs = self.egui_ctx.tessellate(output.shapes, output.pixels_per_point);
@@ -455,6 +455,7 @@ impl Viewer {
 
 /// Renders the frame once more into an offscreen target and writes it to
 /// the first unused `captures/relief_NNNN.png`, without the interface.
+#[allow(clippy::maybe_infinite_iter, reason = "stops at the first unused file name")]
 fn save_frame(
     gpu: &Gpu,
     renderer: &mut Renderer,
@@ -463,7 +464,7 @@ fn save_frame(
     frame_input: &FrameInput,
 ) -> Result<PathBuf> {
     let target = OffscreenTarget::new(&gpu.device, format, size);
-    let mut encoder = gpu.device.create_command_encoder(&Default::default());
+    let mut encoder = gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
     renderer.render(gpu, &mut encoder, &target.view, frame_input)?;
     gpu.queue.submit([encoder.finish()]);
 

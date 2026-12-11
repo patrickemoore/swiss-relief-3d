@@ -57,7 +57,7 @@ const TILTED_PITCH: f32 = 0.7;
 /// Views this close to straight down count as a map.
 const MAP_PITCH: f32 = 1.45;
 
-fn to_js(error: anyhow::Error) -> JsError {
+fn to_js(error: &anyhow::Error) -> JsError {
     JsError::new(&format!("{error:#}"))
 }
 
@@ -170,7 +170,7 @@ impl Viewer {
         layout_side: u32,
         trails_index: Option<Vec<u8>>,
     ) -> Result<Viewer, JsError> {
-        Self::open(canvas, &data_url, &meta, &base, layout_side, trails_index.as_deref()).await.map_err(to_js)
+        Self::open(canvas, &data_url, &meta, &base, layout_side, trails_index.as_deref()).await.map_err(|e| to_js(&e))
     }
 
     async fn open(
@@ -225,7 +225,7 @@ impl Viewer {
         let monitor = feed.monitor();
         let ground = Ground::with_tiles(&terrain, ground_level, feed.ground());
 
-        let reach = REACH_TILES[(!small) as usize];
+        let reach = REACH_TILES[usize::from(!small)];
         // Trails come with the terrain, if the page fetched their index.
         let trails = match (trails_index, terrain.meta.trails.is_some()) {
             (Some(bytes), true) => {
@@ -343,9 +343,9 @@ impl Viewer {
                 self.settled_frames = 0;
                 return Ok(false);
             }
-            Err(error) => return Err(to_js(anyhow::Error::new(error).context("acquiring the canvas"))),
+            Err(error) => return Err(to_js(&anyhow::Error::new(error).context("acquiring the canvas"))),
         };
-        let view = output.texture.create_view(&Default::default());
+        let view = output.texture.create_view(&wgpu::TextureViewDescriptor::default());
         let frame_input = FrameInput {
             pose: frame.pose,
             fov_y: self.explorer.controller.fov_y,
@@ -361,8 +361,8 @@ impl Viewer {
             trails: (self.has_trails && self.trails_on)
                 .then(|| TrailStyle { pixel_ratio: self.pixel_ratio, ..TrailStyle::default() }),
         };
-        let mut encoder = self.gpu.device.create_command_encoder(&Default::default());
-        self.renderer.render(&self.gpu, &mut encoder, &view, &frame_input).map_err(to_js)?;
+        let mut encoder = self.gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
+        self.renderer.render(&self.gpu, &mut encoder, &view, &frame_input).map_err(|e| to_js(&e))?;
         self.gpu.queue.submit([encoder.finish()]);
         output.present();
 
@@ -521,7 +521,7 @@ impl Viewer {
     /// Changes some of a look's parameters, given as a JSON object with the
     /// names the presets use, for instance `{"color": false}`.
     pub fn patch_look(&mut self, look: usize, patch: &str) -> Result<(), JsError> {
-        let patched = patched(self.look_mut(look)?, patch).map_err(to_js)?;
+        let patched = patched(self.look_mut(look)?, patch).map_err(|e| to_js(&e))?;
         *self.look_mut(look)? = patched;
         Ok(())
     }
@@ -538,7 +538,7 @@ impl Viewer {
     /// The state of the view as JSON, for a compass, a scale bar and such.
     pub fn state(&self) -> String {
         let view = self.explorer.controller.view();
-        let [east, north] = [0, 1].map(|axis| self.meta.origin_lv95[axis] + view.pivot[axis] as f64);
+        let [east, north] = [0, 1].map(|axis| self.meta.origin_lv95[axis] + f64::from(view.pivot[axis]));
         let (longitude, latitude) = lv95::to_wgs84(east, north);
         serde_json::json!({
             "heading": view.heading,

@@ -191,7 +191,7 @@ fn conditions_section(ui: &mut Ui, session: &mut Session) {
             .clicked()
         {
             *session.edited_params() = ShadingParams::showcase();
-            session.status = "Showcase look".to_owned();
+            "Showcase look".clone_into(&mut session.status);
         }
         ui.label(RichText::new("The conditions of the evaluation:").weak());
         ui.horizontal_wrapped(|ui| {
@@ -409,7 +409,7 @@ fn color_picker(ui: &mut Ui, label: &str, color: &mut [f32; 3]) {
     ui.horizontal(|ui| {
         let mut bytes = color.map(|channel| (channel * 255.0).round() as u8);
         if ui.color_edit_button_srgb(&mut bytes).changed() {
-            *color = bytes.map(|channel| channel as f32 / 255.0);
+            *color = bytes.map(|channel| f32::from(channel) / 255.0);
         }
         ui.label(label);
     });

@@ -28,3 +28,21 @@ opt-level = 3
 
 [profile.release]
 opt-level = 3
+
+# Pedantic Clippy, with warnings failing CI. The cast lints are off because the
+# renderer and raster filters convert between pixel indices, GPU integer types
+# and float coordinates on purpose, and every value stays far below the limits.
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+cast_precision_loss = "allow"
+cast_possible_truncation = "allow"
+cast_sign_loss = "allow"
+cast_possible_wrap = "allow"
+# Exact float comparisons are deliberate: test fixtures with exact values and
+# targets that are reached by clamping.
+float_cmp = "allow"
+# The crates are not published, so their docs skip Errors and Panics sections.
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+# Function length is held by scripts/check_length.py instead.
+too_many_lines = "allow"

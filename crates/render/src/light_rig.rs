@@ -84,6 +84,7 @@ fn light_direction(basis: &Basis, screen_angle: f32, elevation: f32) -> Vec3 {
 }
 
 /// The fixed sun of the realistic baseline. Azimuth is a compass angle.
+#[must_use]
 pub fn sun_direction(params: &ShadingParams) -> Vec3 {
     let (azimuth, elevation) = (params.sun_azimuth_deg.to_radians(), params.sun_elevation_deg.to_radians());
     Vec3::new(elevation.cos() * azimuth.sin(), elevation.cos() * azimuth.cos(), elevation.sin())

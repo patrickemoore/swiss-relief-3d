@@ -199,6 +199,7 @@ fn data_region(leaf_has_data: &Grid<bool>, leaf_size: f32) -> Option<[f32; 4]> {
 /// smoothed so that the corners of the data's outline are rounded off.
 /// `heights` are those of level 0, with NaN where there is no data.
 fn edge_distance(heights: &Grid<f32>, side: usize, cell_size: f32) -> Grid<f32> {
+    const DIAGONAL: f32 = std::f32::consts::SQRT_2;
     let block = 1 << TILED_LEVELS;
     let cell = cell_size * block as f32;
     let cap = EDGE_DISTANCE_CAP_M / cell;
@@ -213,7 +214,6 @@ fn edge_distance(heights: &Grid<f32>, side: usize, cell_size: f32) -> Grid<f32> 
     };
     let mut distance = Grid::from_fn(side, side, |x, y| if has_data(x, y) { cap } else { 0.0 });
 
-    const DIAGONAL: f32 = std::f32::consts::SQRT_2;
     let side = side as isize;
     let mut relax = |x: isize, y: isize, neighbours: [(isize, isize, f32); 4]| {
         let nearest = neighbours
@@ -288,7 +288,7 @@ fn write_tiles(
         .collect();
     let mut count = 0;
     for tile in written {
-        count += tile? as usize;
+        count += usize::from(tile?);
     }
     Ok(count)
 }

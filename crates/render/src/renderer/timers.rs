@@ -16,6 +16,7 @@ pub enum Pass {
 impl Pass {
     pub const ALL: [Self; 5] = [Self::LocalLight, Self::Terrain, Self::DepthEdges, Self::Composite, Self::Ui];
 
+    #[must_use]
     pub fn label(self) -> &'static str {
         match self {
             Self::LocalLight => "Local light field",
@@ -27,6 +28,7 @@ impl Pass {
     }
 
     /// Column name in evaluation tables.
+    #[must_use]
     pub fn key(self) -> &'static str {
         match self {
             Self::LocalLight => "local_light",
@@ -86,6 +88,7 @@ pub struct GpuTimers {
 
 impl GpuTimers {
     /// Timers are inert when the device lacks timestamp queries.
+    #[must_use]
     pub fn new(device: &wgpu::Device, queue: &wgpu::Queue, supported: bool) -> Self {
         let queries = supported.then(|| Queries {
             set: device.create_query_set(&wgpu::QuerySetDescriptor {
@@ -123,14 +126,17 @@ impl GpuTimers {
         }
     }
 
+    #[must_use]
     pub fn supported(&self) -> bool {
         self.queries.is_some()
     }
 
+    #[must_use]
     pub fn latest_ms(&self, pass: Pass) -> f32 {
         self.latest_ms[pass as usize]
     }
 
+    #[must_use]
     pub fn smoothed_ms(&self, pass: Pass) -> f32 {
         self.smoothed_ms[pass as usize]
     }
@@ -143,6 +149,7 @@ impl GpuTimers {
 
     /// Timestamp writes for one render pass of `pass`. `opens` and `closes`
     /// say whether it is the first and the last pass of the measured span.
+    #[must_use]
     pub fn render_span(&self, pass: Pass, opens: bool, closes: bool) -> Option<wgpu::RenderPassTimestampWrites<'_>> {
         self.queries.as_ref().filter(|_| opens || closes).map(|queries| wgpu::RenderPassTimestampWrites {
             query_set: &queries.set,
@@ -152,6 +159,7 @@ impl GpuTimers {
     }
 
     /// As [`render_span`](Self::render_span), for a compute pass.
+    #[must_use]
     pub fn compute_span(&self, pass: Pass, opens: bool, closes: bool) -> Option<wgpu::ComputePassTimestampWrites<'_>> {
         self.queries.as_ref().filter(|_| opens || closes).map(|queries| wgpu::ComputePassTimestampWrites {
             query_set: &queries.set,

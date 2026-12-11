@@ -55,6 +55,7 @@ pub struct ThreadedTrailFeed {
 
 #[cfg(not(target_arch = "wasm32"))]
 impl ThreadedTrailFeed {
+    #[must_use]
     pub fn new(trails: &Trails) -> Self {
         let (finished, arrived) = mpsc::channel();
         Self { source: trails.source.clone(), finished, arrived }
@@ -149,6 +150,7 @@ pub struct TrailLayer {
 }
 
 impl TrailLayer {
+    #[must_use]
     pub fn new(
         device: &wgpu::Device,
         config: &ShaderConfig,
@@ -206,7 +208,7 @@ impl TrailLayer {
                     step_mode: wgpu::VertexStepMode::Instance,
                     attributes: &wgpu::vertex_attr_array![0 => Float32x2, 1 => Float32x2, 2 => Uint32, 3 => Uint32],
                 }],
-                compilation_options: Default::default(),
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
             },
             primitive: wgpu::PrimitiveState::default(),
             depth_stencil: Some(wgpu::DepthStencilState {
@@ -214,10 +216,10 @@ impl TrailLayer {
                 // Lines neither hide the terrain nor each other.
                 depth_write_enabled: false,
                 depth_compare: wgpu::CompareFunction::Greater,
-                stencil: Default::default(),
-                bias: Default::default(),
+                stencil: wgpu::StencilState::default(),
+                bias: wgpu::DepthBiasState::default(),
             }),
-            multisample: Default::default(),
+            multisample: wgpu::MultisampleState::default(),
             fragment: Some(wgpu::FragmentState {
                 module: &module,
                 entry_point: Some("fs_trail"),
@@ -251,7 +253,7 @@ impl TrailLayer {
                         write_mask: wgpu::ColorWrites::empty(),
                     }),
                 ],
-                compilation_options: Default::default(),
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
             }),
             multiview: None,
             cache: None,
@@ -386,12 +388,14 @@ impl TrailLayer {
     }
 
     /// Tiles waiting to arrive.
+    #[must_use]
     pub fn missing_tiles(&self) -> usize {
         self.levels.iter().map(|tiles| tiles.values().filter(|tile| tile.is_none()).count()).sum()
     }
 }
 
 /// The class a segment carries, for the interface.
+#[must_use]
 pub fn class_name(class: TrailClass) -> &'static str {
     match class {
         TrailClass::Hiking => "hiking trail",

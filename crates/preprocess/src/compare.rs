@@ -44,10 +44,10 @@ fn load_grey(path: &Path) -> Result<Grey> {
     ensure!(info.bit_depth == png::BitDepth::Eight, "{} is not an 8-bit PNG", path.display());
 
     let pixels = &buffer[..info.buffer_size()];
-    let luma = |r: u8, g: u8, b: u8| 0.2126 * r as f64 + 0.7152 * g as f64 + 0.0722 * b as f64;
+    let luma = |r: u8, g: u8, b: u8| 0.2126 * f64::from(r) + 0.7152 * f64::from(g) + 0.0722 * f64::from(b);
     let values = match info.color_type {
-        png::ColorType::Grayscale => pixels.iter().map(|&grey| grey as f64).collect(),
-        png::ColorType::GrayscaleAlpha => pixels.as_chunks::<2>().0.iter().map(|&[grey, _]| grey as f64).collect(),
+        png::ColorType::Grayscale => pixels.iter().map(|&grey| f64::from(grey)).collect(),
+        png::ColorType::GrayscaleAlpha => pixels.as_chunks::<2>().0.iter().map(|&[grey, _]| f64::from(grey)).collect(),
         png::ColorType::Rgb => pixels.as_chunks::<3>().0.iter().map(|&[r, g, b]| luma(r, g, b)).collect(),
         png::ColorType::Rgba => pixels.as_chunks::<4>().0.iter().map(|&[r, g, b, _]| luma(r, g, b)).collect(),
         png::ColorType::Indexed => bail!("{} is palette-based; convert it to RGB first", path.display()),
@@ -55,6 +55,7 @@ fn load_grey(path: &Path) -> Result<Grey> {
     Ok(Grey { width: info.width as usize, height: info.height as usize, values })
 }
 
+#[allow(clippy::similar_names, reason = "the sums are named after the SSIM terms")]
 fn mean_ssim(a: &Grey, b: &Grey) -> f64 {
     const WINDOW: usize = 8;
     const STRIDE: usize = 4;
@@ -106,7 +107,7 @@ mod tests {
     fn gradient_image(invert: bool) -> Grey {
         let values = (0..32 * 32)
             .map(|i| {
-                let v = ((i % 32) * 8) as f64;
+                let v = f64::from((i % 32) * 8);
                 if invert {
                     255.0 - v
                 } else {

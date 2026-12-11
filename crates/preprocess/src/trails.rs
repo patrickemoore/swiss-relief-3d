@@ -101,7 +101,7 @@ pub fn build(data: &Path, cache: &Path, release: &str) -> Result<()> {
     }
 
     // Into local metres, keeping what touches the terrain square.
-    let extent = meta.extent() as f64;
+    let extent = f64::from(meta.extent());
     let [east, north] = meta.origin_lv95;
     let polylines: Vec<Polyline> = raw
         .into_iter()

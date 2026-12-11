@@ -36,6 +36,7 @@ const MEASURED: u8 = 2;
 ///
 /// Cells without data are NaN. Look for lakes before filling them in: the
 /// fill can be flat too, but it is not a lake.
+#[must_use]
 pub fn lake_mask(heights: &Grid<f32>, cell: f32, params: &LakeParams) -> Grid<u8> {
     let (width, height) = (heights.width(), heights.height());
 
@@ -106,11 +107,12 @@ fn grow_to_shoreline(state: &Grid<u8>) -> Grid<u8> {
 
 /// Halves a mask by averaging 2 x 2 blocks, so that lakes thin out into
 /// partial coverage at coarser levels.
+#[must_use]
 pub fn halve_mask(fine: &Grid<u8>) -> Grid<u8> {
     Grid::from_fn((fine.width() / 2).max(1), (fine.height() / 2).max(1), |x, y| {
         let (x, y) = (2 * x as isize, 2 * y as isize);
         let sum: u32 =
-            [(0, 0), (1, 0), (0, 1), (1, 1)].iter().map(|(dx, dy)| fine.get_clamped(x + dx, y + dy) as u32).sum();
+            [(0, 0), (1, 0), (0, 1), (1, 1)].iter().map(|(dx, dy)| u32::from(fine.get_clamped(x + dx, y + dy))).sum();
         ((sum + 2) / 4) as u8
     })
 }
