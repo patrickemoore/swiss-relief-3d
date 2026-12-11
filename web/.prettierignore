@@ -1,0 +1,4 @@
+dist
+src/wasm
+demo/public
+package-lock.json

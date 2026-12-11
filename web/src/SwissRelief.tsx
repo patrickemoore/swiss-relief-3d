@@ -76,7 +76,14 @@ type Status =
 
 type Hint = 'intro' | 'wheel' | 'touch' | null;
 
-const DEFAULT_OPTIONS: LookOptions = { color: true, fog: true, water: true, followsView: true, height: 1.2, trails: true };
+const DEFAULT_OPTIONS: LookOptions = {
+  color: true,
+  fog: true,
+  water: true,
+  followsView: true,
+  height: 1.2,
+  trails: true,
+};
 /** A view steeper than this, in radians below the horizon, counts as a map. */
 const MAP_PITCH = 1.45;
 /** How often the interface catches up with the view, in milliseconds. */
@@ -96,11 +103,14 @@ function usesTouch(): boolean {
 }
 
 function hintText(hint: Hint, cooperative: boolean): string | null {
-  const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+  const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent);
   const zoomKey = mac ? '⌘' : 'Ctrl';
   switch (hint) {
     case 'intro':
-      if (usesTouch()) return cooperative ? 'Use two fingers to move, pinch and turn the map' : 'Drag to move · pinch to zoom · twist to turn';
+      if (usesTouch())
+        return cooperative
+          ? 'Use two fingers to move, pinch and turn the map'
+          : 'Drag to move · pinch to zoom · twist to turn';
       return `Drag to move · ${cooperative ? `${zoomKey} + scroll` : 'scroll'} to zoom · right-drag to turn`;
     case 'wheel':
       return `Hold ${zoomKey} and scroll to zoom the map`;
@@ -247,6 +257,7 @@ export const SwissRelief = forwardRef<SwissReliefHandle, SwissReliefProps>(funct
         created = made;
         engine.current = made;
         // For looking at a running map from the console.
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- env is absent when an app bundles the built library without Vite
         if (import.meta.env?.DEV) Object.assign(window, { swissRelief: made });
         setPlaces(made.places);
         setHasTrails(made.hasTrails);
@@ -347,7 +358,9 @@ export const SwissRelief = forwardRef<SwissReliefHandle, SwissReliefProps>(funct
   };
 
   const canFullscreen = typeof document !== 'undefined' && document.fullscreenEnabled;
-  const classes = ['sr', `sr-theme-${theme}`, fullscreen ? 'sr-is-fullscreen' : '', className ?? ''].filter(Boolean).join(' ');
+  const classes = ['sr', `sr-theme-${theme}`, fullscreen ? 'sr-is-fullscreen' : '', className ?? '']
+    .filter(Boolean)
+    .join(' ');
   const message = hintText(hint, cooperative.current);
 
   return (

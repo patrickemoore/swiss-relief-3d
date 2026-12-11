@@ -30,7 +30,14 @@ interface ButtonProps {
 /** A square button with an icon; its label is its tooltip and its name. */
 export function IconButton({ label, onClick, pressed, children }: ButtonProps) {
   return (
-    <button type="button" className="sr-button" title={label} aria-label={label} aria-pressed={pressed} onClick={onClick}>
+    <button
+      type="button"
+      className="sr-button"
+      title={label}
+      aria-label={label}
+      aria-pressed={pressed}
+      onClick={onClick}
+    >
       {children}
     </button>
   );
@@ -48,7 +55,7 @@ interface ViewControlsProps {
   onFullscreen: () => void;
 }
 
-export function ViewControls(props: ViewControlsProps) {
+export function ViewControls({ needle, ...props }: ViewControlsProps) {
   return (
     <div className="sr-stack" role="group" aria-label="View">
       <div className="sr-panel sr-column">
@@ -61,7 +68,7 @@ export function ViewControls(props: ViewControlsProps) {
       </div>
       <div className="sr-panel sr-column">
         <IconButton label="North up" onClick={props.onNorth}>
-          <span className="sr-needle" ref={props.needle}>
+          <span className="sr-needle" ref={needle}>
             <NeedleIcon />
           </span>
         </IconButton>
@@ -156,7 +163,17 @@ interface TopBarProps {
   onOptions: (options: LookOptions) => void;
 }
 
-function Switch({ label, hint, on, onChange }: { label: string; hint?: string; on: boolean; onChange: (on: boolean) => void }) {
+function Switch({
+  label,
+  hint,
+  on,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  on: boolean;
+  onChange: (on: boolean) => void;
+}) {
   return (
     <label className="sr-switch">
       <span className="sr-switch-text">
@@ -204,7 +221,12 @@ export function TopBar({ comparing, menuOpen, options, hasTrails, onCompare, onM
       {menuOpen && (
         <div className="sr-panel sr-menu" role="dialog" aria-label="Appearance">
           <Switch label="Colour" hint="Tints by elevation" on={options.color} onChange={(color) => set({ color })} />
-          <Switch label="Haze" hint="Fades the lowlands and the distance" on={options.fog} onChange={(fog) => set({ fog })} />
+          <Switch
+            label="Haze"
+            hint="Fades the lowlands and the distance"
+            on={options.fog}
+            onChange={(fog) => set({ fog })}
+          />
           <Switch label="Lakes" on={options.water} onChange={(water) => set({ water })} />
           {hasTrails && (
             <Switch

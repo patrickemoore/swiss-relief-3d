@@ -204,7 +204,7 @@ export class Engine {
     this.resizes = new ResizeObserver(() => this.resize());
     this.resizes.observe(canvas);
     this.sightings = new IntersectionObserver(([entry]) => {
-      this.inView = entry.isIntersecting;
+      this.inView = entry?.isIntersecting ?? false;
       this.run();
     });
     this.sightings.observe(canvas);
@@ -243,7 +243,14 @@ export class Engine {
     canvas.width = Math.max(1, Math.round(box.width * ratio));
     canvas.height = Math.max(1, Math.round(box.height * ratio));
     const layoutSide = Math.round(Math.max(box.width, box.height));
-    const viewer = await Viewer.create(canvas, new URL(dataUrl, document.baseURI).href, meta, base, layoutSide, trailsIndex);
+    const viewer = await Viewer.create(
+      canvas,
+      new URL(dataUrl, document.baseURI).href,
+      meta,
+      base,
+      layoutSide,
+      trailsIndex,
+    );
     return new Engine(canvas, viewer, options);
   }
 
@@ -332,8 +339,8 @@ export class Engine {
 
   private applyInsets(): void {
     const insets = this.options.insets?.() ?? { top: 0, right: 0, bottom: 0, left: 0 };
-    const scaled = [insets.top, insets.right, insets.bottom, insets.left].map((inset) => inset * this.ratio);
-    this.viewer.set_insets(scaled[0], scaled[1], scaled[2], scaled[3]);
+    const r = this.ratio;
+    this.viewer.set_insets(insets.top * r, insets.right * r, insets.bottom * r, insets.left * r);
   }
 
   // --- The frame loop ------------------------------------------------------
@@ -349,7 +356,7 @@ export class Engine {
   }
 
   private frame(time: number): void {
-    let drew = false;
+    let drew: boolean;
     try {
       drew = this.viewer.frame(time);
     } catch (error) {
@@ -380,7 +387,7 @@ export class Engine {
     this.lastDrawn = time;
     if (this.frameTimes.length < FRAMES_PER_QUALITY_CHECK) return;
     const sorted = this.frameTimes.sort((a, b) => a - b);
-    const median = sorted[sorted.length >> 1];
+    const median = sorted[sorted.length >> 1] ?? 0;
     this.frameTimes = [];
     if (time - this.qualityChanged < MS_BETWEEN_QUALITY_CHANGES) return;
 
@@ -526,8 +533,9 @@ export class Engine {
     this.viewer.drag(to.x - from.x, to.y - from.y, false);
     if (now.length < 2) return;
 
-    const span = (points: TouchPoint[]) => Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
-    const angle = (points: TouchPoint[]) => Math.atan2(points[1].y - points[0].y, points[1].x - points[0].x);
+    const delta = ([a, b]: TouchPoint[]) => (a && b ? { x: b.x - a.x, y: b.y - a.y } : { x: 0, y: 0 });
+    const span = (points: TouchPoint[]) => Math.hypot(delta(points).x, delta(points).y);
+    const angle = (points: TouchPoint[]) => Math.atan2(delta(points).y, delta(points).x);
     if (span(before) > 0) this.viewer.pinch(span(now) / span(before));
     // The viewer turns by drag distance: 200 pixels to the radian.
     let twist = angle(now) - angle(before);

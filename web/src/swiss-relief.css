@@ -468,7 +468,9 @@
   width: 2px;
   margin-left: -1px;
   background: #fff;
-  box-shadow: 0 0 0 1px rgb(20 30 45 / 0.12), 0 0 12px rgb(20 30 45 / 0.25);
+  box-shadow:
+    0 0 0 1px rgb(20 30 45 / 0.12),
+    0 0 12px rgb(20 30 45 / 0.25);
 }
 
 .sr-grip {

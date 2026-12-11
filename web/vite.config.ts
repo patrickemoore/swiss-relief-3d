@@ -9,7 +9,10 @@ const WASM = 'wasm/relief_web_bg.wasm';
 
 /** The module's name with a digest of its contents, as a site can cache for ever. */
 function hashedName(): string {
-  const digest = createHash('sha256').update(readFileSync(resolve('src', WASM))).digest('hex').slice(0, 8);
+  const digest = createHash('sha256')
+    .update(readFileSync(resolve('src', WASM)))
+    .digest('hex')
+    .slice(0, 8);
   return WASM.replace('.wasm', `.${digest}.wasm`);
 }
 
