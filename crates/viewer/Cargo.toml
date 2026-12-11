@@ -14,7 +14,7 @@ serde_json.workspace = true
 relief-terrain.workspace = true
 relief-render = { path = "../render" }
 
-egui = "0.31"
+egui = "0.37"
 egui-wgpu = "0.31"
 egui-winit = { version = "0.31", default-features = false, features = ["clipboard"] }
 env_logger = "0.11"
